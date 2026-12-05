@@ -1,67 +1,40 @@
+import '@fontsource-variable/inter';
+import '@fontsource-variable/jetbrains-mono';
 import './globals.css';
-import type { Metadata } from 'next';
-import { Inter } from 'next/font/google';
-import Navbar from '@/components/Navbar';
-import BackToTopButton from '@/components/BackToTopButton';
-import Footer from '@/components/Footer';
-import ParticlesBackground from '@/components/ParticlesBackground';
-import PageLoader from '@/components/PageLoader';
-import ThemeProviderWrapper from '@/components/ThemeProviderWrapper';
-
-const inter = Inter({ subsets: ['latin'] });
+import type { Metadata, Viewport } from 'next';
+import { seo, site } from '@/data/site';
 
 export const metadata: Metadata = {
-  title: 'Maroof Portfolio',
-  description: 'Backend Developer | Spring Boot Specialist | Java & REST APIs',
-  keywords: [
-    'Maroof', 'Portfolio', 'Backend Developer', 'Spring Boot', 'Java',
-    'REST API', 'Hibernate', 'MySQL', 'Framer Motion', 'Tailwind CSS'
-  ],
-  authors: [{ name: 'Maroof Uddin', url: 'https://your-vercel-domain.vercel.app' }],
-  creator: 'Maroof Uddin',
-  metadataBase: new URL('https://your-vercel-domain.vercel.app'),
-  themeColor: '#0f172a',
+  metadataBase: new URL(site.url),
+  title: seo.title,
+  description: seo.description,
+  applicationName: site.brand,
+  authors: [{ name: site.name, url: site.url }],
+  creator: site.name,
+  keywords: ['Maroof Uddin', 'Java', 'Spring Boot', 'Backend Developer', 'DevOps', 'Docker', 'AWS', 'Linux', 'Portfolio'],
+  alternates: { canonical: '/' },
   openGraph: {
-    title: 'Maroof Portfolio',
-    description: 'Backend Developer | Spring Boot Specialist | Java, REST APIs, Hibernate, MySQL',
-    url: 'https://your-vercel-domain.vercel.app',
-    siteName: 'Maroof Portfolio',
-    images: [
-      {
-        url: '/og-image.jpeg',
-        width: 1200,
-        height: 630,
-        alt: 'Maroof Portfolio Preview',
-      },
-    ],
-    locale: 'en_US',
     type: 'website',
+    url: site.url,
+    siteName: site.brand,
+    title: seo.title,
+    description: seo.description,
+    locale: 'en_US',
   },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'Maroof Portfolio',
-    description: 'Backend Developer | Spring Boot Specialist',
-    images: ['/og-image.jpeg'],
-  },
+  twitter: { card: 'summary_large_image', title: seo.title, description: seo.description },
+  robots: { index: true, follow: true },
 };
 
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export const viewport: Viewport = {
+  themeColor: '#1E1E1E',
+  width: 'device-width',
+  initialScale: 1,
+};
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" suppressHydrationWarning>
-      <body className={`${inter.className} relative`}>
-        <ThemeProviderWrapper>
-          <PageLoader />
-          <ParticlesBackground />
-          <Navbar />
-          <main className="pt-24 px-6">{children}</main>
-          <Footer />
-          <BackToTopButton />
-        </ThemeProviderWrapper>
-      </body>
+    <html lang="en">
+      <body>{children}</body>
     </html>
   );
 }
