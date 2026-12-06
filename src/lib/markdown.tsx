@@ -1,4 +1,6 @@
 import type { ReactNode } from 'react';
+import { CodeView } from '@/components/IDE/CodeView';
+import type { Lang } from '@/lib/highlight';
 
 /** Minimal Markdown renderer for the portfolio's own content (headings, paragraphs, lists, bold, code, links). */
 function inline(text: string, keyPrefix: string): ReactNode[] {
@@ -38,8 +40,28 @@ export function renderMarkdown(src: string): ReactNode[] {
       </ul>,
     );
   };
+  let fence: { lang: Lang; buf: string[] } | null = null;
   for (const raw of lines) {
     const line = raw.trimEnd();
+    if (fence) {
+      if (line.startsWith('```')) {
+        const f = fence;
+        fence = null;
+        out.push(
+          <div key={`code-${k++}`} className="my-4 rounded-sm border border-line bg-[#1A1A1A] py-3">
+            <CodeView code={f.buf.join('\n')} lang={f.lang} noLineNumbers />
+          </div>,
+        );
+      } else fence.buf.push(raw);
+      continue;
+    }
+    const open = /^```(\w*)/.exec(line);
+    if (open) {
+      flushList();
+      const l = open[1] as string;
+      fence = { lang: (['bash', 'yaml', 'json', 'java', 'dockerfile', 'markdown'].includes(l) ? l : 'plain') as Lang, buf: [] };
+      continue;
+    }
     if (/^[-*] /.test(line)) { list.push(line.slice(2)); continue; }
     flushList();
     if (!line.trim()) continue;

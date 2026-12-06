@@ -8,12 +8,14 @@ export interface Project {
   category: 'Professional / client work' | 'Personal project';
   /**
    * Set to 'completed' or 'in-progress' to show a status badge.
-   * Left undefined on purpose where the status is not confirmed.
+   * Left undefined where the status has not been confirmed.
    */
   status?: ProjectStatus;
   overview: string;
   problem: string;
   stack: string[];
+  /** Heading for the features list. */
+  featuresLabel?: string;
   features: string[];
   /** Layers are drawn top to bottom. Always labelled "illustrative" in the UI. */
   architecture?: string[];
@@ -33,17 +35,20 @@ export const projects: Project[] = [
     fileName: 'school-duty-management.java',
     name: 'School Duty Management System',
     category: 'Professional / client work',
-    overview:
-      'A school duty management system designed to manage additional staff duties, duty assignments, attendance check-in/check-out and compensation workflows.',
+    overview: 'A Spring Boot-based application for managing additional school duties and staff assignments.',
     problem:
       'Schools need a consistent way to define extra duties, assign staff to them, record who actually attended and work out the related compensation without manual coordination.',
     stack: ['Java', 'Spring Boot', 'MySQL', 'Spring Security', 'JWT', 'JPA'],
     features: [
-      'Additional staff duty management',
-      'Duty assignment workflows',
-      'Attendance check-in / check-out',
-      'Compensation workflows',
-      'JWT-based authentication with Spring Security',
+      'Staff management',
+      'Duty types',
+      'Events',
+      'Duty assignments',
+      'Compensation tracking',
+      'Staff check-in and check-out',
+      'Location and photo-based check-in',
+      'Swap requests',
+      'Notifications',
     ],
     architecture: ['Client', 'Spring Security (JWT filter)', 'REST controllers', 'Service layer', 'JPA repositories', 'MySQL'],
     links: { repoNote: 'Source code is confidential and cannot be shared publicly.' },
@@ -53,11 +58,10 @@ export const projects: Project[] = [
     fileName: 'employee-management.java',
     name: 'Employee Management System',
     category: 'Personal project',
-    overview: 'An employee management application focused on employee records and backend CRUD operations.',
-    problem:
-      'Employee records need a simple, consistent backend that supports creating, reading, updating and deleting data through a REST interface.',
+    overview: 'A Java Spring Boot application focused on employee management and CRUD functionality.',
+    problem: 'Employee records need a simple, consistent backend that supports creating, reading, updating and deleting data through a REST interface.',
     stack: ['Java', 'Spring Boot', 'MySQL', 'REST APIs'],
-    features: ['Employee record management', 'CRUD REST endpoints', 'MySQL persistence'],
+    features: ['Employee management', 'CRUD functionality', 'MySQL persistence'],
     architecture: ['Client', 'REST controllers', 'Service layer', 'Repositories', 'MySQL'],
     links: { repo: 'https://github.com/maroofu07/Employee-Managment' },
   },
@@ -66,29 +70,42 @@ export const projects: Project[] = [
     fileName: 'denvol9-ecommerce.java',
     name: 'Denvol9 E-commerce Backend',
     category: 'Professional / client work',
-    overview:
-      'An e-commerce backend supporting product management, custom printing products and order workflows.',
-    problem:
-      'A store selling custom-printed products needs a backend that manages the catalogue, handles customisable products and tracks orders.',
+    overview: 'A Spring Boot e-commerce backend.',
+    problem: 'A store selling custom-printed products needs a backend that manages the catalogue, users and orders.',
     stack: ['Java', 'Spring Boot', 'MySQL', 'JWT'],
-    features: ['Product management', 'Custom printing products', 'Order workflows', 'JWT-based authentication'],
+    features: [
+      'Product management',
+      'Categories',
+      'User management',
+      'JWT-based authentication',
+      'MySQL integration',
+      'Backend API development',
+      'Custom product ordering concepts',
+    ],
     architecture: ['Client', 'JWT authentication', 'REST controllers', 'Service layer', 'Repositories', 'MySQL'],
     links: {},
   },
   {
-    id: 'marvis-reflect',
-    fileName: 'marvis-reflect.py',
-    name: 'M.A.R.V.I.S Reflect — AI Smartwatch Assistant',
+    id: 'marvis',
+    fileName: 'marvis.md',
+    name: 'M.A.R.V.I.S.',
     category: 'Personal project',
+    status: 'in-progress',
     overview:
-      'A personal AI assistant that sends daily reflection prompts, coaching reminders and work alerts to a smartwatch, running in the cloud.',
-    problem: 'Keeping up a daily reflection and productivity routine without opening yet another app.',
-    stack: ['Python', 'Telegram Bot API', 'Render', 'UptimeRobot'],
-    features: ['Daily reflection prompts', 'Coaching reminders', 'Work alerts delivered to a smartwatch'],
-    links: {
-      repo: 'https://github.com/maroofu07/marvis-reflect_SW',
-      demo: 'https://www.linkedin.com/posts/maroofuddin846_python-ai-smartwatch-activity-7346639340598366213-Avqt',
-    },
+      "Maroof's AI-Reactive Virtual Intelligence System: a personal local assistant project for exploring how an assistant can run on my own machine.",
+    problem: 'A hands-on way to explore running AI models locally and interacting with them by voice, without relying on a hosted service.',
+    stack: ['Ollama', 'Local AI models', 'Speech-to-text'],
+    featuresLabel: 'Areas explored',
+    features: [
+      'Local AI models',
+      'Ollama',
+      'Voice interaction',
+      'Speech-to-text',
+      'Push-to-talk interaction',
+      'Local system automation',
+      'Personal assistant architecture',
+    ],
+    links: {},
   },
 ];
 

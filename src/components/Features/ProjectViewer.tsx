@@ -32,7 +32,7 @@ export function ProjectViewer({ projectId }: { projectId: string }) {
       <H2>Technology stack</H2>
       <ul className="flex flex-wrap gap-2">{p.stack.map((s) => <li key={s}><Pill>{s}</Pill></li>)}</ul>
 
-      <H2>Features</H2>
+      <H2>{p.featuresLabel ?? 'Features'}</H2>
       <ul className="list-disc space-y-1.5 pl-6 marker:text-muted">{p.features.map((f) => <li key={f}>{f}</li>)}</ul>
 
       {p.architecture && (

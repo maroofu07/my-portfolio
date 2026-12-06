@@ -69,12 +69,22 @@ export function ProjectsPanel() {
 }
 
 export function LabsPanel() {
-  const list = files.filter((f) => f.folder === 'labs');
+  const groups = [
+    { title: 'linux/', list: files.filter((f) => f.folder === 'linux') },
+    { title: 'devops/', list: files.filter((f) => f.folder === 'devops') },
+  ];
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <PanelTitle>Engineering labs</PanelTitle>
-      <p className="px-4 pb-3 text-xs leading-5 text-muted">Learning labs: Linux, Docker, AWS and CI/CD. Examples are simulated or illustrative.</p>
-      <ul>{list.map((f) => <li key={f.id}><FileRow file={f} /></li>)}</ul>
+      <PanelTitle>Linux and DevOps learning</PanelTitle>
+      <p className="px-4 pb-3 text-xs leading-5 text-muted">Learning notes and illustrative examples. Not production experience.</p>
+      <div className="min-h-0 flex-1 overflow-y-auto pb-4">
+        {groups.map((g) => (
+          <div key={g.title}>
+            <p className="px-4 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-wide text-fg2">{g.title}</p>
+            <ul>{g.list.map((f) => <li key={f.id}><FileRow file={f} /></li>)}</ul>
+          </div>
+        ))}
+      </div>
     </div>
   );
 }

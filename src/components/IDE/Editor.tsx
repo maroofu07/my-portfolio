@@ -2,19 +2,22 @@
 
 import { motion } from 'framer-motion';
 import { getFile } from '@/data/files';
-import { aboutMd, educationMd, experienceMd } from '@/data/content';
+import { content } from '@/data/content.generated';
+import { educationMarkdown } from '@/data/education';
 import { useWorkspace } from '@/hooks/useWorkspace';
 import { AWSLab } from '../Features/AWSLab';
 import { CICDLab } from '../Features/CICDLab';
 import { ContactView } from '../Features/ContactView';
 import { DockerLab } from '../Features/DockerLab';
-import { LinuxLab } from '../Features/LinuxLab';
+import { LinuxCommands } from '../Features/LinuxCommands';
+import { ProfileView } from '../Features/ProfileView';
+import { RoadmapView } from '../Features/RoadmapView';
+import { ScriptView } from '../Features/ScriptView';
 import { MarkdownView } from '../Features/MarkdownView';
 import { ProjectViewer } from '../Features/ProjectViewer';
 import { ResumeView } from '../Features/ResumeView';
 import { SkillViewer } from '../Features/SkillViewer';
 
-const MD: Record<string, string> = { about: aboutMd, experience: experienceMd, education: educationMd };
 
 function EmptyState() {
   const { openFile, setPaletteOpen } = useWorkspace();
@@ -35,10 +38,14 @@ function Content({ id }: { id: string }) {
   const f = getFile(id);
   if (!f) return null;
   switch (f.kind) {
-    case 'markdown': return <MarkdownView source={MD[f.ref ?? ''] ?? ''} />;
+    case 'about': return <MarkdownView source={content.about ?? ''}><RoadmapView /></MarkdownView>;
+    case 'profile': return <ProfileView />;
+    case 'notes': return <MarkdownView source={content[f.ref ?? ''] ?? ''} banner={f.banner} />;
+    case 'education': return <MarkdownView source={educationMarkdown()} />;
+    case 'script': return <ScriptView source={content[f.ref ?? ''] ?? ''} />;
     case 'skills': return <SkillViewer groupId={f.ref ?? ''} />;
     case 'project': return <ProjectViewer projectId={f.ref ?? ''} />;
-    case 'linux-lab': return <LinuxLab />;
+    case 'linux-commands': return <LinuxCommands />;
     case 'docker-lab': return <DockerLab />;
     case 'aws-lab': return <AWSLab />;
     case 'cicd-lab': return <CICDLab />;

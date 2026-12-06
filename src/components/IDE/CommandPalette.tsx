@@ -22,12 +22,15 @@ export function CommandPalette() {
     const sidebar = (v: 'projects') => () => { showSidebar(v); setDrawerOpen(true); };
     const curated: Item[] = [
       { id: 'about', label: 'About', hint: 'about.md', run: open('about.md') },
+      { id: 'profile', label: 'Profile (terminal portrait)', hint: 'profile.txt', run: open('profile.txt') },
       { id: 'projects', label: 'Projects', hint: 'Browse projects', run: sidebar('projects') },
-      { id: 'skills', label: 'Skills', hint: 'skills/backend.json', run: open('skills/backend.json') },
-      { id: 'linux', label: 'Linux Lab', hint: 'labs/linux-lab.sh', run: open('labs/linux-lab.sh') },
-      { id: 'docker', label: 'Docker Lab', hint: 'labs/docker-lab.yml', run: open('labs/docker-lab.yml') },
-      { id: 'aws', label: 'AWS Lab', hint: 'labs/aws-lab.md', run: open('labs/aws-lab.md') },
-      { id: 'cicd', label: 'CI/CD Lab', hint: 'labs/cicd-pipeline.yml', run: open('labs/cicd-pipeline.yml') },
+      { id: 'skills', label: 'Skills (Java backend)', hint: 'skills/java-backend.json', run: open('skills/java-backend.json') },
+      { id: 'linux', label: 'Linux Commands', hint: 'linux/commands.md', run: open('linux/commands.md') },
+      { id: 'linux-path', label: 'Linux Learning Path', hint: 'linux/linux-learning-path.md', run: open('linux/linux-learning-path.md') },
+      { id: 'docker', label: 'Docker', hint: 'devops/docker.md', run: open('devops/docker.md') },
+      { id: 'aws', label: 'AWS Learning', hint: 'devops/aws-learning.md', run: open('devops/aws-learning.md') },
+      { id: 'cicd', label: 'CI/CD and GitHub Actions', hint: 'devops/github-actions.yml', run: open('devops/github-actions.yml') },
+      { id: 'k8s', label: 'Kubernetes', hint: 'devops/kubernetes.md', run: open('devops/kubernetes.md') },
       { id: 'resume', label: 'Resume', hint: 'resume.pdf', run: open('resume.pdf') },
       { id: 'contact', label: 'Contact', hint: 'contact.md', run: open('contact.md') },
       { id: 'terminal', label: 'Terminal', hint: 'Open the terminal', run: open('terminal') },
@@ -35,7 +38,7 @@ export function CommandPalette() {
       { id: 'education', label: 'Education', hint: 'education.md', run: open('education.md') },
     ];
     const rest = files
-      .filter((f) => f.folder === 'projects' || f.folder === 'skills')
+      .filter((f) => f.folder && !curated.some((c) => c.hint === f.id))
       .map<Item>((f) => ({ id: f.id, label: f.name, hint: f.id, run: open(f.id) }));
     return [...curated, ...rest];
   }, [openFile, showSidebar, setDrawerOpen]);

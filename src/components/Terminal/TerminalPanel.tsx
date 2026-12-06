@@ -17,17 +17,25 @@ interface Props {
 export function TerminalPanel({ session, variant, onClose, autoFocus }: Props) {
   const scroller = useRef<HTMLDivElement>(null);
   const input = useRef<TerminalInputHandle>(null);
-  const { entries, typing, ready, history, submit, clear, skipIntro } = session;
+  const { entries, ready, booting, history, submit, clear, skipIntro } = session;
 
   // Auto-scroll to the newest output.
   useEffect(() => {
     const el = scroller.current;
     if (el) el.scrollTop = el.scrollHeight;
-  }, [entries, typing]);
+  }, [entries]);
 
   useEffect(() => {
     if (autoFocus && ready) input.current?.focus();
   }, [autoFocus, ready]);
+
+  // Any key press skips the boot animation.
+  useEffect(() => {
+    if (!booting) return;
+    const h = () => skipIntro();
+    window.addEventListener('keydown', h);
+    return () => window.removeEventListener('keydown', h);
+  }, [booting, skipIntro]);
 
   return (
     <section
@@ -39,6 +47,11 @@ export function TerminalPanel({ session, variant, onClose, autoFocus }: Props) {
           <VscTerminal aria-hidden /> Terminal
         </span>
         <div className="flex items-center gap-1">
+          {booting && (
+            <button type="button" onClick={skipIntro} className="mr-1 rounded border border-line px-2 py-0.5 text-[11px] normal-case tracking-normal text-fg2 hover:bg-white/10 hover:text-fg">
+              Skip intro <kbd className="ml-1 font-mono text-[10px] text-muted">Esc</kbd>
+            </button>
+          )}
           <button type="button" onClick={clear} title="Clear terminal" aria-label="Clear terminal" className="rounded p-1.5 hover:bg-white/10 hover:text-fg">
             <VscClearAll size={15} />
           </button>
@@ -60,7 +73,7 @@ export function TerminalPanel({ session, variant, onClose, autoFocus }: Props) {
         tabIndex={ready ? -1 : 0}
       >
         <TerminalOutput entries={entries} onRun={(c) => { submit(c); input.current?.focus(); }} />
-        <TerminalInput ref={input} disabled={!ready} typing={typing} history={history} onSubmit={submit} onClear={clear} />
+        <TerminalInput ref={input} disabled={!ready} history={history} onSubmit={submit} onClear={clear} />
       </div>
     </section>
   );

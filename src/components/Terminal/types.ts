@@ -18,8 +18,14 @@ export type TerminalAction =
 export interface ParseResult {
   lines: Line[];
   actions: TerminalAction[];
+  /** Append the ASCII portrait after the lines. */
+  portrait?: boolean;
 }
 
 export type Entry =
   | { id: number; kind: 'input'; text: string }
-  | { id: number; kind: 'output'; lines: Line[] };
+  | { id: number; kind: 'output'; lines: Line[] }
+  | { id: number; kind: 'portrait'; animate: boolean };
+
+/** An entry before it is given an id (distributes Omit over the union). */
+export type NewEntry = Entry extends infer E ? (E extends { id: number } ? Omit<E, 'id'> : never) : never;

@@ -32,3 +32,7 @@ body {
 .tok-ann { color: #DCDCAA; }
 .tok-punct { color: #D4D4D4; }
 .tok-heading { color: #569CD6; font-weight: 600; }
+
+@keyframes portrait-in { from { opacity: 0; } to { opacity: 1; } }
+.portrait-line { opacity: 0; animation: portrait-in 0.25s ease-out forwards; }
+@media (prefers-reduced-motion: reduce) { .portrait-line { opacity: 1; animation: none; } }

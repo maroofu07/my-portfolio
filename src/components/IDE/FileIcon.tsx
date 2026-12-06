@@ -1,6 +1,6 @@
 import type { ComponentType } from 'react';
-import { FaJava, FaPython } from 'react-icons/fa';
-import { VscFileCode, VscFilePdf, VscJson, VscMarkdown, VscTerminal, VscTerminalBash } from 'react-icons/vsc';
+import { FaJava } from 'react-icons/fa';
+import { VscFile, VscFileCode, VscFilePdf, VscJson, VscMarkdown, VscTerminal, VscTerminalBash } from 'react-icons/vsc';
 import type { IconKey } from '@/data/files';
 
 const MAP: Record<IconKey, { Icon: ComponentType<{ size?: number; className?: string; 'aria-hidden'?: boolean }>; color: string }> = {
@@ -8,7 +8,7 @@ const MAP: Record<IconKey, { Icon: ComponentType<{ size?: number; className?: st
   markdown: { Icon: VscMarkdown, color: 'text-[#519ABA]' },
   json: { Icon: VscJson, color: 'text-[#CBCB41]' },
   java: { Icon: FaJava, color: 'text-[#E76F00]' },
-  python: { Icon: FaPython, color: 'text-[#4B8BBE]' },
+  text: { Icon: VscFile, color: 'text-fg2' },
   shell: { Icon: VscTerminalBash, color: 'text-[#89E051]' },
   yaml: { Icon: VscFileCode, color: 'text-[#CB6BAA]' },
   pdf: { Icon: VscFilePdf, color: 'text-[#E2574C]' },

@@ -1,7 +1,7 @@
 'use client';
 
 import { VscCloudDownload, VscGithub, VscLinkExternal, VscMail } from 'react-icons/vsc';
-import { FaLinkedin } from 'react-icons/fa';
+import { FaInstagram, FaLinkedin } from 'react-icons/fa';
 import { site } from '@/data/site';
 import { useWorkspace } from '@/hooks/useWorkspace';
 import { ContactForm } from './ContactForm';
@@ -11,6 +11,8 @@ export function ContactView() {
   const links = [
     site.github && { label: 'GitHub', value: site.github.replace('https://', ''), href: site.github, Icon: VscGithub },
     site.linkedin && { label: 'LinkedIn', value: site.linkedin.replace('https://www.', '').replace(/\/$/, ''), href: site.linkedin, Icon: FaLinkedin },
+    site.instagram && { label: 'Instagram', value: site.instagram.replace('https://www.', '').replace(/\/$/, ''), href: site.instagram, Icon: FaInstagram },
+    site.repo && { label: 'This portfolio (repo)', value: site.repo.replace('https://', ''), href: site.repo, Icon: VscGithub },
     site.email && { label: 'Email', value: site.email, href: `mailto:${site.email}`, Icon: VscMail },
     { label: 'Portfolio', value: site.url.replace('https://', ''), href: site.url, Icon: VscLinkExternal },
   ].filter(Boolean) as { label: string; value: string; href: string; Icon: React.ComponentType<{ size?: number; 'aria-hidden'?: boolean }> }[];

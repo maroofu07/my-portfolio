@@ -1,15 +1,20 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { site } from '@/data/site';
 import { runCommand } from './commandParser';
-import type { Entry, TerminalAction } from './types';
+import type { Entry, Line, NewEntry, TerminalAction } from './types';
 
-const INTRO = ['whoami', 'help'];
+const SEEN_KEY = 'maroofdev:boot-seen';
+
+const g = (t: string, tone?: 'green' | 'cyan' | 'muted' | 'yellow'): Line[number] => ({ t, tone });
+const BOOT_STEPS = ['Initializing workspace...', 'Loading developer profile...', 'Mounting projects...', 'Checking system status...'];
 
 export interface TerminalSession {
   entries: Entry[];
-  typing: string | null;
   ready: boolean;
+  /** True while the boot sequence is still playing. */
+  booting: boolean;
   history: string[];
   submit: (cmd: string) => void;
   clear: () => void;
@@ -23,62 +28,101 @@ interface Options {
 
 export function useTerminalSession({ resumeAvailable, onAction }: Options): TerminalSession {
   const [entries, setEntries] = useState<Entry[]>([]);
-  const [typing, setTyping] = useState<string | null>(null);
   const [ready, setReady] = useState(false);
   const [history, setHistory] = useState<string[]>([]);
   const idRef = useRef(0);
   const skipRef = useRef(false);
   const actionRef = useRef(onAction);
-  actionRef.current = onAction;
   const resumeRef = useRef(resumeAvailable);
-  resumeRef.current = resumeAvailable;
+  useEffect(() => {
+    actionRef.current = onAction;
+    resumeRef.current = resumeAvailable;
+  });
 
-  const exec = useCallback((cmd: string, record: boolean) => {
-    const { lines, actions } = runCommand(cmd, { resumeAvailable: resumeRef.current });
-    const cleared = actions.some((a) => a.type === 'clear');
-    setEntries((prev) => {
-      const base = cleared ? [] : [...prev, { id: idRef.current++, kind: 'input' as const, text: cmd }];
-      return lines.length && !cleared ? [...base, { id: idRef.current++, kind: 'output' as const, lines }] : base;
-    });
-    if (record && cmd.trim()) setHistory((h) => (h[h.length - 1] === cmd ? h : [...h, cmd]));
-    actions.filter((a) => a.type !== 'clear').forEach((a) => actionRef.current(a));
+  const push = useCallback((e: NewEntry) => {
+    setEntries((prev) => [...prev, { ...e, id: idRef.current++ } as Entry]);
   }, []);
 
-  // Intro: type `whoami` and `help` at a human-ish pace. Skipped instantly for reduced motion or on any key.
+  const exec = useCallback(
+    (cmd: string, record: boolean) => {
+      const { lines, actions, portrait } = runCommand(cmd, { resumeAvailable: resumeRef.current });
+      if (actions.some((a) => a.type === 'clear')) {
+        setEntries([]);
+      } else {
+        push({ kind: 'input', text: cmd });
+        if (lines.length) push({ kind: 'output', lines });
+        if (portrait) push({ kind: 'portrait', animate: true });
+      }
+      if (record && cmd.trim()) setHistory((h) => (h[h.length - 1] === cmd ? h : [...h, cmd]));
+      actions.filter((a) => a.type !== 'clear').forEach((a) => actionRef.current(a));
+    },
+    [push],
+  );
+
+  // Boot sequence. First visit plays a short animation (~3s); returning visitors,
+  // reduced-motion users and anyone who skips get the same content instantly.
   useEffect(() => {
     let cancelled = false;
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    skipRef.current = reduce;
+    let seen = false;
+    try {
+      seen = window.localStorage.getItem(SEEN_KEY) === '1';
+    } catch {
+      /* storage unavailable: treat as first visit */
+    }
+    skipRef.current = reduce || seen;
     setEntries([]);
+    setReady(false);
+
     const sleep = (ms: number) =>
       new Promise<void>((res) => {
         if (skipRef.current) return res();
         setTimeout(res, ms);
       });
+
     (async () => {
-      await sleep(350);
-      for (const cmd of INTRO) {
-        for (let i = 1; i <= cmd.length && !skipRef.current; i++) {
-          if (cancelled) return;
-          setTyping(cmd.slice(0, i));
-          await sleep(55);
-        }
+      await sleep(300);
+      if (cancelled) return;
+      push({ kind: 'output', lines: [[g(`${site.brand} — Personal Developer Workspace`, 'cyan')], [g('')]] });
+      for (const step of BOOT_STEPS) {
+        await sleep(330);
         if (cancelled) return;
-        setTyping(null);
-        exec(cmd, false);
-        await sleep(450);
+        push({ kind: 'output', lines: [[g(step.padEnd(32)), g('[ ok ]', 'green')]] });
       }
-      if (!cancelled) setReady(true);
+      await sleep(300);
+      if (cancelled) return;
+      push({ kind: 'output', lines: [[g('')], [{ t: `Welcome to ${site.brand}`, tone: 'yellow', bold: true }]] });
+      await sleep(250);
+      if (cancelled) return;
+      push({ kind: 'portrait', animate: !skipRef.current });
+      await sleep(900);
+      if (cancelled) return;
+      push({
+        kind: 'output',
+        lines: [
+          [g(`Hello, I'm ${site.name}.`)],
+          [g(site.headline, 'muted')],
+          [g('')],
+          [g("Type 'help' to explore my workspace.", 'green')],
+        ],
+      });
+      try {
+        window.localStorage.setItem(SEEN_KEY, '1');
+      } catch {
+        /* ignore */
+      }
+      setReady(true);
     })();
+
     return () => {
       cancelled = true;
     };
-  }, [exec]);
+  }, [push]);
 
   return {
     entries,
-    typing,
     ready,
+    booting: !ready,
     history,
     submit: (cmd) => exec(cmd, true),
     clear: () => setEntries([]),

@@ -1,4 +1,5 @@
 import { cn } from '@/lib/utils';
+import { PortraitView } from '../Features/PortraitView';
 import type { Entry, Line, Seg, Tone } from './types';
 
 const TONE: Record<Tone, string> = {
@@ -64,6 +65,8 @@ export function TerminalOutput({ entries, onRun }: { entries: Entry[]; onRun: (c
             <Prompt />
             <span>{e.text}</span>
           </div>
+        ) : e.kind === 'portrait' ? (
+          <div key={e.id} className="my-2"><PortraitView animate={e.animate} /></div>
         ) : (
           <div key={e.id} className="mb-2 mt-1">
             {e.lines.map((l, i) => <LineView key={i} line={l} onRun={onRun} />)}

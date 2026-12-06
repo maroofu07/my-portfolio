@@ -7,12 +7,20 @@ export const site = {
   brand: 'MAROOF.DEV',
   windowTitle: 'Maroof Uddin — Engineering Portfolio',
   role: 'Java Backend Developer',
-  roleSecondary: 'DevOps & Cloud Enthusiast',
+  roleSecondary: 'Linux Enthusiast | Aspiring DevOps Engineer',
+  /** Full positioning line shown in the terminal and metadata. */
+  headline: 'Java Backend Developer | Linux Enthusiast | Aspiring DevOps Engineer',
+  location: 'Bhopal, India',
   tagline:
-    'I build backend applications using Java and Spring Boot and explore Linux, Docker, cloud infrastructure and automation.',
+    'I build backend applications with Java and Spring Boot, practice Linux, and am learning the DevOps ecosystem.',
+  /** Simulated branch label for the status bar. It is not live Git data. */
+  branch: 'main',
   url: 'https://maroof.runs-on.dev',
   github: 'https://github.com/maroofu07' as string | null,
   linkedin: 'https://www.linkedin.com/in/maroofuddin846/' as string | null,
+  /** Taken from the footer of the previous portfolio. Please confirm it is the profile you want to show. */
+  instagram: 'https://www.instagram.com/_iam.shaikh_/' as string | null,
+  repo: 'https://github.com/maroofu07/my-portfolio' as string | null,
   email: 'maroofu007@gmail.com' as string | null,
   /** Served from /public. */
   resume: '/resume.pdf' as string | null,
@@ -25,7 +33,7 @@ export const site = {
 } as const;
 
 export const seo = {
-  title: 'Maroof Uddin | Java Backend Developer & DevOps Enthusiast',
+  title: 'Maroof Uddin | Java Backend Developer & Aspiring DevOps Engineer',
   description:
-    'Personal engineering portfolio of Maroof Uddin showcasing Java backend development, Spring Boot, Linux, Docker, AWS and DevOps learning projects.',
+    'Personal engineering portfolio of Maroof Uddin: Java and Spring Boot backend projects, Linux practice, Docker, and a DevOps learning path (CI/CD, AWS, Kubernetes).',
 };

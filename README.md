@@ -20,10 +20,17 @@ Everything visitors see lives in `src/data/`:
 | `site.ts` | Name, links (GitHub, LinkedIn, email, resume), contact endpoint, SEO strings. Set a link to `null` to hide it. |
 | `projects.ts` | Projects. Set `status: 'completed' \| 'in-progress'` to show a badge, add `links.repo` / `links.demo` / `screenshots`. |
 | `skills.ts` | Skill groups and honest level badges (no percentages). |
-| `content.ts` | Markdown for about / experience / education. |
+| `education.ts` | Education. Degree and year are intentionally `null` until verified; fill them in to display them. |
+| `roadmap.ts` | Learning roadmap (Java Backend → Linux → Docker → CI/CD → AWS → Kubernetes) with honest status labels. |
+| `linux.ts` | Linux topics and the simulated command playground. |
 | `labs.ts` | Linux, Docker, AWS and CI/CD lab content (simulated / illustrative). |
 | `files.ts` | Explorer tree and file → view mapping. |
 | `commands.ts` | Commands listed by `help`. Behaviour is in `src/components/Terminal/commandParser.ts`. |
+
+### Markdown notes and the terminal portrait
+
+- Long-form notes (about, experience, Linux and DevOps notes, `bash-scripting.sh`) live in `src/content/`. `npm run content` (run automatically before `dev`/`build`) bundles them into `src/data/content.generated.ts`.
+- The terminal portrait is ASCII art generated from a photo. Put the source photo at `assets/portrait/portrait-source.png` and run `npm run portrait` (needs Python with Pillow, numpy, opencv). Only the generated text in `src/data/portrait.generated.ts` ships; the photo itself is not served. If the art is missing, the UI falls back gracefully.
 
 ## Terminal safety
 

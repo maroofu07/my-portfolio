@@ -1,76 +1,182 @@
-export type SkillLevel = 'hands-on' | 'intermediate' | 'practical' | 'learning';
+export type SkillLevel = 'hands-on' | 'intermediate' | 'learning' | 'exploring';
 
-export interface Skill {
+export interface SkillItem {
   name: string;
   level: SkillLevel;
-  /** Human wording used in the JSON view. */
-  label: string;
+}
+
+export interface SkillCategory {
+  title: string;
+  items: SkillItem[];
 }
 
 export interface SkillGroup {
-  id: 'backend' | 'linux' | 'devops' | 'cloud';
+  /** File name without extension, e.g. 'java-backend' -> skills/java-backend.json */
+  id: string;
   title: string;
-  skills: Skill[];
+  summary: string;
+  categories: SkillCategory[];
+  /** Practical examples. Only things that are true of my projects or practice. */
+  examples: string[];
 }
+
+export const LEVEL_LABEL: Record<SkillLevel, string> = {
+  'hands-on': 'Hands-on',
+  intermediate: 'Intermediate',
+  learning: 'Learning',
+  exploring: 'Exploring',
+};
 
 export const BADGE: Record<SkillLevel, { text: string; className: string }> = {
   'hands-on': { text: 'HANDS-ON', className: 'text-syn-cyan border-syn-cyan/50 bg-syn-cyan/10' },
   intermediate: { text: 'INTERMEDIATE', className: 'text-syn-blue border-syn-blue/50 bg-syn-blue/10' },
-  practical: { text: 'PRACTICAL', className: 'text-syn-yellow border-syn-yellow/50 bg-syn-yellow/10' },
   learning: { text: 'LEARNING', className: 'text-syn-orange border-syn-orange/50 bg-syn-orange/10' },
+  exploring: { text: 'EXPLORING', className: 'text-syn-purple border-syn-purple/50 bg-syn-purple/10' },
 };
 
+const it = (level: SkillLevel, ...names: string[]): SkillItem[] => names.map((name) => ({ name, level }));
+
+/*
+ * Levels are a first-pass self-assessment. Adjust them here; every view (explorer, terminal, JSON) updates.
+ * Rule of thumb: if unsure, use 'exploring' or 'learning', not 'hands-on'.
+ */
 export const skillGroups: SkillGroup[] = [
   {
-    id: 'backend',
-    title: 'Backend',
-    skills: [
-      { name: 'Java', level: 'hands-on', label: 'Hands-on' },
-      { name: 'Spring Boot', level: 'hands-on', label: 'Hands-on' },
-      { name: 'REST APIs', level: 'hands-on', label: 'Hands-on' },
-      { name: 'JPA / Hibernate', level: 'hands-on', label: 'Hands-on' },
-      { name: 'MySQL', level: 'hands-on', label: 'Hands-on' },
+    id: 'java-backend',
+    title: 'Java Backend Development',
+    summary: 'My primary development area: Java fundamentals and the backend tooling around it.',
+    categories: [
+      {
+        title: 'Java',
+        items: [
+          ...it('hands-on', 'Object-Oriented Programming (OOP)', 'Classes and Objects', 'Inheritance', 'Polymorphism', 'Encapsulation', 'Abstraction', 'Collections Framework', 'Exception Handling', 'Writing reusable and structured code', 'Problem-solving and programming fundamentals'),
+          ...it('intermediate', 'Basic Java Streams and Lambda Expressions'),
+        ],
+      },
+      {
+        title: 'Backend Tools',
+        items: [...it('hands-on', 'Maven', 'Lombok', 'Postman', 'Git', 'GitHub'), ...it('intermediate', 'Swagger / OpenAPI')],
+      },
     ],
+    examples: [
+      'Java and Spring Boot are the core of the School Duty Management, Employee Management and Denvol9 backends.',
+      'Maven for builds and dependency management; Postman for testing REST endpoints.',
+    ],
+  },
+  {
+    id: 'spring-boot',
+    title: 'Spring Boot',
+    summary: 'Building REST APIs with a layered architecture, JPA and basic security.',
+    categories: [
+      {
+        title: 'Spring Boot',
+        items: [
+          ...it('hands-on', 'Spring Boot application development', 'REST API development', 'Controller-Service-Repository architecture', 'Dependency Injection', 'DTOs', 'Spring Data JPA', 'Hibernate', 'Entity relationships', 'Database integration', 'Application configuration'),
+          ...it('intermediate', 'Basic authentication and authorization concepts'),
+        ],
+      },
+    ],
+    examples: [
+      'JWT-based authentication in the Denvol9 backend; Spring Security with JWT in the School Duty Management System.',
+      'Controller-Service-Repository layering with DTOs across the Spring Boot projects.',
+    ],
+  },
+  {
+    id: 'mysql',
+    title: 'MySQL and Databases',
+    summary: 'Relational modelling and SQL, used together with JPA and Hibernate.',
+    categories: [
+      {
+        title: 'Database',
+        items: [
+          ...it('hands-on', 'MySQL', 'SQL queries', 'CRUD operations', 'Database relationships', 'Primary and Foreign Keys', 'Joins', 'JPA and Hibernate integration'),
+          ...it('intermediate', 'Basic database normalization'),
+        ],
+      },
+    ],
+    examples: ['MySQL is the database behind the School Duty Management, Employee Management and Denvol9 projects.'],
   },
   {
     id: 'linux',
     title: 'Linux',
-    skills: [
-      { name: 'Linux', level: 'intermediate', label: 'Intermediate' },
-      { name: 'Bash', level: 'learning', label: 'Learning / Practice' },
-      { name: 'Command line', level: 'practical', label: 'Practical knowledge' },
-      { name: 'File permissions', level: 'learning', label: 'Learning / Practice' },
-      { name: 'Service management', level: 'learning', label: 'Learning / Practice' },
+    summary: 'Recently learned and actively practicing. Fundamentals, not professional server administration.',
+    categories: [
+      {
+        title: 'Fundamentals',
+        items: [
+          ...it('intermediate', 'Linux filesystem hierarchy', 'Absolute and relative paths', 'File and directory management'),
+          ...it('learning', 'Linux architecture and distributions', 'Hidden files and directories', 'File types', 'Environment variables', 'Standard input, output, and error'),
+        ],
+      },
+      {
+        title: 'Essential commands',
+        items: [
+          ...it('intermediate', 'pwd, ls, cd, mkdir, touch, cp, mv, rm', 'cat, less, head, tail', 'grep, find'),
+          ...it('learning', 'which, whereis, file, man', 'history, clear'),
+        ],
+      },
+      { title: 'Permissions and users', items: [...it('intermediate', 'chmod, chown, chgrp', 'Read, write and execute permissions'), ...it('learning', 'Numeric and symbolic permissions', 'Users and groups, sudo', 'Basic user management')] },
+      { title: 'Package management', items: it('learning', 'APT fundamentals', 'apt update / upgrade / install / remove', 'Understanding package managers') },
+      { title: 'Processes and services', items: it('learning', 'ps, top, htop', 'kill, killall', 'systemctl, journalctl', 'Background processes', 'Reading service logs') },
+      { title: 'Disk and system monitoring', items: it('learning', 'df, du, free, uname, uptime', 'lsblk, mount', 'Basic resource monitoring') },
+      { title: 'Networking', items: it('learning', 'ip, ping, curl, wget, ss, netstat', 'DNS fundamentals', 'Ports and protocols', 'Basic network troubleshooting', 'SSH fundamentals', 'Remote server access concepts') },
+      { title: 'Text processing and shell', items: it('learning', 'Pipes and redirection (|, >, >>, 2>)', 'sort, uniq, cut, tr', 'Basic sed and awk', 'Bash fundamentals and shell variables', 'Simple Bash scripts') },
+      { title: 'Other practical topics', items: it('learning', 'Symbolic links', 'tar and gzip', 'Cron jobs and scheduled tasks', 'Log inspection', 'Basic troubleshooting', 'Server directory structures') },
+    ],
+    examples: [
+      'Practicing every command in the Linux Command Playground (linux/commands.md).',
+      'A practice Bash script that counts errors in log files and archives them (linux/bash-scripting.sh).',
     ],
   },
   {
-    id: 'devops',
-    title: 'DevOps',
-    skills: [
-      { name: 'Docker', level: 'hands-on', label: 'Hands-on' },
-      { name: 'Git', level: 'hands-on', label: 'Hands-on' },
-      { name: 'GitHub', level: 'hands-on', label: 'Hands-on' },
-      { name: 'GitHub Actions', level: 'learning', label: 'Learning / Practice' },
-      { name: 'Kubernetes', level: 'learning', label: 'Learning' },
+    id: 'docker',
+    title: 'Docker and Containerization',
+    summary: 'Hands-on exposure to containerizing backend applications.',
+    categories: [
+      {
+        title: 'Docker',
+        items: [
+          ...it('hands-on', 'Docker fundamentals', 'Images and containers', 'Dockerfile basics', 'Building Docker images', 'Running and managing containers', 'Port mapping', 'Environment variables', 'Containerizing backend applications'),
+          ...it('intermediate', 'Docker volumes', 'Docker networks', 'Container logs', 'Docker Compose fundamentals'),
+        ],
+      },
     ],
+    examples: ['Containerizing a Spring Boot application and pairing it with a MySQL container using Docker Compose (see devops/docker.md for an illustrative example).'],
   },
   {
-    id: 'cloud',
-    title: 'Cloud',
-    skills: [
-      { name: 'AWS', level: 'learning', label: 'Learning' },
-      { name: 'EC2', level: 'learning', label: 'Learning' },
-      { name: 'S3', level: 'learning', label: 'Learning' },
-      { name: 'IAM', level: 'learning', label: 'Learning' },
-      { name: 'VPC', level: 'learning', label: 'Learning' },
+    id: 'web-technologies',
+    title: 'Web Technologies',
+    summary: 'The front-end tools used in this portfolio. Secondary to my backend work.',
+    categories: [
+      {
+        title: 'Web',
+        items: [
+          ...it('intermediate', 'HTML', 'CSS', 'Tailwind CSS', 'REST APIs'),
+          ...it('learning', 'JavaScript fundamentals', 'TypeScript fundamentals', 'Next.js fundamentals'),
+          ...it('exploring', 'Basic API documentation'),
+        ],
+      },
     ],
+    examples: ['This portfolio is built with Next.js, TypeScript, Tailwind CSS and Framer Motion.'],
   },
 ];
 
+export const getSkillGroup = (id: string) => skillGroups.find((g) => g.id === id);
+
 export function skillGroupJson(group: SkillGroup): string {
   const obj = {
-    category: group.id,
-    skills: Object.fromEntries(group.skills.map((s) => [s.name, s.label])),
+    area: group.title,
+    summary: group.summary,
+    categories: Object.fromEntries(
+      group.categories.map((c) => [c.title, Object.fromEntries(c.items.map((i) => [i.name, LEVEL_LABEL[i.level]]))]),
+    ),
+    practicalExamples: group.examples,
   };
   return JSON.stringify(obj, null, 2);
+}
+
+export function countByLevel(group: SkillGroup): Record<SkillLevel, number> {
+  const out: Record<SkillLevel, number> = { 'hands-on': 0, intermediate: 0, learning: 0, exploring: 0 };
+  group.categories.forEach((c) => c.items.forEach((i) => (out[i.level] += 1)));
+  return out;
 }

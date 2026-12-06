@@ -44,7 +44,7 @@ export function WorkspaceProvider({ children, resumeAvailable }: { children: Rea
   const [tabs, setTabs] = useState<string[]>([DEFAULT_FILE]);
   const [active, setActive] = useState<string | null>(DEFAULT_FILE);
   const [sidebar, setSidebarState] = useState<SidebarView | null>('explorer');
-  const [expanded, setExpanded] = useState<Record<FolderName, boolean>>({ projects: true, skills: false, labs: false });
+  const [expanded, setExpanded] = useState<Record<FolderName, boolean>>({ projects: true, skills: false, linux: false, devops: false });
   const [panelOpen, setPanelOpen] = useState(true);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);

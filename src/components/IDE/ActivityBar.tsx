@@ -15,7 +15,7 @@ const ITEMS: Item[] = [
   { id: 'explorer', label: 'Explorer', Icon: VscFiles },
   { id: 'search', label: 'Search', Icon: VscSearch },
   { id: 'projects', label: 'Projects', Icon: VscRepo },
-  { id: 'labs', label: 'Labs', Icon: VscBeaker },
+  { id: 'labs', label: 'Learning', Icon: VscBeaker },
   { id: 'contact', label: 'Contact', Icon: VscMail },
 ];
 

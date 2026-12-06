@@ -8,7 +8,6 @@ export interface TerminalInputHandle { focus: () => void }
 
 interface Props {
   disabled: boolean;
-  typing: string | null;
   history: string[];
   onSubmit: (cmd: string) => void;
   onClear: () => void;
@@ -19,7 +18,7 @@ interface Props {
  * mirrored by a styled span so we can draw a blinking block cursor.
  */
 export const TerminalInput = forwardRef<TerminalInputHandle, Props>(function TerminalInput(
-  { disabled, typing, history, onSubmit, onClear },
+  { disabled, history, onSubmit, onClear },
   ref,
 ) {
   const [value, setValue] = useState('');
@@ -69,9 +68,9 @@ export const TerminalInput = forwardRef<TerminalInputHandle, Props>(function Ter
     }
   };
 
-  const shown = typing ?? value;
-  const caret = typing !== null ? shown.length : Math.min(pos, shown.length);
-  const showCursor = typing !== null || focused || disabled;
+  const shown = value;
+  const caret = Math.min(pos, shown.length);
+  const showCursor = focused || disabled;
 
   return (
     <div className="relative">

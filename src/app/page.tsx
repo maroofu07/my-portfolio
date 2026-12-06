@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { IDELayout } from '@/components/IDE/IDELayout';
-import { aboutMd } from '@/data/content';
+import { content } from '@/data/content.generated';
 import { projects } from '@/data/projects';
 import { seo, site } from '@/data/site';
 
@@ -14,9 +14,10 @@ export default function Home() {
     '@type': 'Person',
     name: site.name,
     jobTitle: site.role,
+    address: { '@type': 'PostalAddress', addressLocality: 'Bhopal', addressCountry: 'IN' },
     url: site.url,
     description: seo.description,
-    sameAs: [site.github, site.linkedin].filter(Boolean),
+    sameAs: [site.github, site.linkedin, site.instagram].filter(Boolean),
   };
 
   return (
@@ -24,8 +25,8 @@ export default function Home() {
       <IDELayout resumeAvailable={resumeAvailable} />
       {/* Crawler- and screen-reader-friendly summary of the content shown in the workspace. */}
       <section className="sr-only" aria-label="Portfolio summary">
-        <h1>{site.name} — {site.role} | {site.roleSecondary}</h1>
-        {aboutMd.split('\n').filter((l) => l.trim() && !l.startsWith('#')).map((l) => <p key={l}>{l.replace(/\*\*/g, '')}</p>)}
+        <h1>{site.name} — {site.headline}</h1>
+        {(content.about ?? '').split('\n').filter((l) => l.trim() && !l.startsWith('#')).map((l) => <p key={l}>{l.replace(/\*\*/g, '')}</p>)}
         <h2>Projects</h2>
         <ul>{projects.map((p) => <li key={p.id}>{p.name}: {p.overview}</li>)}</ul>
       </section>

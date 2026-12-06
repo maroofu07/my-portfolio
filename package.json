@@ -3,10 +3,14 @@
   "version": "0.1.0",
   "scripts": {
     "dev": "next dev",
+    "predev": "node scripts/build-content.mjs",
+    "prebuild": "node scripts/build-content.mjs",
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "content": "node scripts/build-content.mjs",
+    "portrait": "python3 scripts/make-portrait.py"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.1.0",
