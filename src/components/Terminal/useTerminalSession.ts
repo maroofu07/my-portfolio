@@ -8,7 +8,7 @@ import type { Entry, Line, NewEntry, TerminalAction } from './types';
 const SEEN_KEY = 'maroofdev:boot-seen';
 
 const g = (t: string, tone?: 'green' | 'cyan' | 'muted' | 'yellow'): Line[number] => ({ t, tone });
-const BOOT_STEPS = ['Initializing workspace...', 'Loading developer profile...', 'Mounting projects...', 'Checking system status...'];
+const BOOT_STEPS = ['Loading developer profile...', 'Initializing visual renderer...', 'Processing facial image...', 'Generating terminal portrait...'];
 
 export interface TerminalSession {
   entries: Entry[];
@@ -83,16 +83,16 @@ export function useTerminalSession({ resumeAvailable, onAction }: Options): Term
     (async () => {
       await sleep(300);
       if (cancelled) return;
-      push({ kind: 'output', lines: [[g(`${site.brand} — Personal Developer Workspace`, 'cyan')], [g('')]] });
+      push({ kind: 'output', lines: [[g(`${site.brand} :: PROFILE INITIALIZATION`, 'cyan')], [g('')]] });
       for (const step of BOOT_STEPS) {
         await sleep(330);
         if (cancelled) return;
-        push({ kind: 'output', lines: [[g(step.padEnd(32)), g('[ ok ]', 'green')]] });
+        push({ kind: 'output', lines: [[g('[ OK ] ', 'green'), g(step)]] });
       }
       await sleep(300);
       if (cancelled) return;
-      push({ kind: 'output', lines: [[g('')], [{ t: `Welcome to ${site.brand}`, tone: 'yellow', bold: true }]] });
-      await sleep(250);
+      push({ kind: 'output', lines: [[g('')]] });
+      await sleep(200);
       if (cancelled) return;
       push({ kind: 'portrait', animate: !skipRef.current });
       await sleep(900);
@@ -100,10 +100,12 @@ export function useTerminalSession({ resumeAvailable, onAction }: Options): Term
       push({
         kind: 'output',
         lines: [
-          [g(`Hello, I'm ${site.name}.`)],
-          [g(site.headline, 'muted')],
           [g('')],
-          [g("Type 'help' to explore my workspace.", 'green')],
+          [{ t: site.name, tone: 'yellow', bold: true }],
+          [g('Java Backend Developer')],
+          [g('Linux Enthusiast | Aspiring DevOps Engineer', 'muted')],
+          [g('')],
+          [g("Type 'help' to explore the workspace.", 'green')],
         ],
       });
       try {

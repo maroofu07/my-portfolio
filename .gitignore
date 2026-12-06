@@ -39,3 +39,7 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Original photograph: keep local only, never commit (the site ships only the generated thumbnail data)
+/assets/portrait/*
+!/assets/portrait/README.md

@@ -30,7 +30,7 @@ Everything visitors see lives in `src/data/`:
 ### Markdown notes and the terminal portrait
 
 - Long-form notes (about, experience, Linux and DevOps notes, `bash-scripting.sh`) live in `src/content/`. `npm run content` (run automatically before `dev`/`build`) bundles them into `src/data/content.generated.ts`.
-- The terminal portrait is ASCII art generated from a photo. Put the source photo at `assets/portrait/portrait-source.png` and run `npm run portrait` (needs Python with Pillow, numpy, opencv). Only the generated text in `src/data/portrait.generated.ts` ships; the photo itself is not served. If the art is missing, the UI falls back gracefully.
+- The terminal portrait is a colour pixel thumbnail (112x130) generated locally from your photograph and drawn in three styles in the browser: colour half-block (default), pixel terminal and colour ASCII. Keep the photo at `assets/portrait/portrait-source.png` (the folder is git-ignored, so it can never be committed) and run `npm run portrait` (needs Python with Pillow, numpy, opencv). Only the generated thumbnail data in `src/data/portrait*.generated.ts` ships; the photograph itself is never served. If the data fails to load or canvas is unavailable, the UI shows a small placeholder.
 
 ## Terminal safety
 

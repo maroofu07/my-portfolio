@@ -19,7 +19,7 @@ export function ProfileView() {
         <span className="text-syn-green">maroof@portfolio</span>:<span className="text-syn-blue">~</span>$ cat profile.txt
       </p>
       <div className="flex flex-col gap-6 lg:flex-row lg:items-start">
-        <div className="rounded-sm bg-term p-4"><PortraitView /></div>
+        <div className="w-full max-w-[512px] shrink-0 rounded-sm bg-term p-4"><PortraitView /></div>
         <dl className="min-w-0 space-y-1.5 font-mono text-[13px]">
           {rows.map(([k, v]) => (
             <div key={k} className="flex flex-wrap gap-x-3">
@@ -27,7 +27,7 @@ export function ProfileView() {
               <dd className="min-w-0 text-fg">{v}</dd>
             </div>
           ))}
-          <p className="pt-4 text-xs text-muted"># Sketch generated from a photograph with scripts/make-portrait.py</p>
+          <p className="pt-4 text-xs text-muted"># Terminal portrait generated locally from a photograph (scripts/make-portrait.py). Pick a style under the image.</p>
         </dl>
       </div>
     </div>
