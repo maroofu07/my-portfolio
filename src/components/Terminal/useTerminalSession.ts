@@ -3,35 +3,75 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { site } from '@/data/site';
 import { runCommand } from './commandParser';
-import type { Entry, Line, NewEntry, TerminalAction } from './types';
+import { EGG_IDS } from './funCommands';
+import type { Ctx } from './kit';
+import type { Entry, Line, NewEntry, ParseResult, TerminalAction } from './types';
 
 const SEEN_KEY = 'maroofdev:boot-seen';
+const EGG_KEY = 'maroofdev:eggs';
 
 const g = (t: string, tone?: 'green' | 'cyan' | 'muted' | 'yellow'): Line[number] => ({ t, tone });
 const BOOT_STEPS = ['Loading developer profile...', 'Initializing visual renderer...', 'Processing facial image...', 'Generating terminal portrait...'];
+
+export const TOTAL_EGGS = EGG_IDS.length;
 
 export interface TerminalSession {
   entries: Entry[];
   ready: boolean;
   /** True while the boot sequence is still playing. */
   booting: boolean;
+  /** True while a command is still "running" (delayed output). */
+  busy: boolean;
   history: string[];
+  cwd: string;
+  guideOpen: boolean;
+  setGuideOpen: (open: boolean) => void;
+  /** Hidden Easter eggs found so far in this browser session. */
+  eggs: string[];
+  /** Bumps on every restart; used to replay the refresh animation. */
+  restartCount: number;
   submit: (cmd: string) => void;
   clear: () => void;
+  restart: () => void;
+  hint: (matches: string[]) => void;
+  konami: () => void;
   skipIntro: () => void;
 }
 
 interface Options {
   resumeAvailable: boolean;
   onAction: (a: TerminalAction) => void;
+  /** 'compact' skips the portrait (the mobile page already shows it). */
+  intro?: 'full' | 'compact';
 }
 
-export function useTerminalSession({ resumeAvailable, onAction }: Options): TerminalSession {
+function readEggs(): string[] {
+  try {
+    const v = JSON.parse(window.sessionStorage.getItem(EGG_KEY) ?? '[]');
+    return Array.isArray(v) ? v.filter((x) => typeof x === 'string') : [];
+  } catch {
+    return [];
+  }
+}
+
+export function useTerminalSession({ resumeAvailable, onAction, intro = 'full' }: Options): TerminalSession {
   const [entries, setEntries] = useState<Entry[]>([]);
   const [ready, setReady] = useState(false);
+  const [busy, setBusy] = useState(false);
   const [history, setHistory] = useState<string[]>([]);
+  const [cwd, setCwd] = useState('');
+  const [guideOpen, setGuideOpen] = useState(false);
+  const [eggs, setEggs] = useState<string[]>([]);
+  const [restartCount, setRestartCount] = useState(0);
+
   const idRef = useRef(0);
+  const genRef = useRef(0);
   const skipRef = useRef(false);
+  const historyRef = useRef<string[]>([]);
+  const cwdRef = useRef('');
+  const bagsRef = useRef<Record<string, number[]>>({});
+  const eggsRef = useRef<string[]>([]);
+  const busyRef = useRef(false);
   const actionRef = useRef(onAction);
   const resumeRef = useRef(resumeAvailable);
   useEffect(() => {
@@ -39,64 +79,121 @@ export function useTerminalSession({ resumeAvailable, onAction }: Options): Term
     resumeRef.current = resumeAvailable;
   });
 
-  const push = useCallback((e: NewEntry) => {
-    setEntries((prev) => [...prev, { ...e, id: idRef.current++ } as Entry]);
+  const push = useCallback((e: NewEntry): number => {
+    const id = idRef.current++;
+    setEntries((prev) => [...prev, { ...e, id } as Entry]);
+    return id;
   }, []);
 
-  const exec = useCallback(
-    (cmd: string, record: boolean) => {
-      const { lines, actions, portrait } = runCommand(cmd, { resumeAvailable: resumeRef.current });
-      if (actions.some((a) => a.type === 'clear')) {
-        setEntries([]);
-      } else {
-        push({ kind: 'input', text: cmd });
-        if (lines.length) push({ kind: 'output', lines });
-        if (portrait) push({ kind: 'portrait', animate: true });
+  const reduced = () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const registerEgg = useCallback(
+    (id: string) => {
+      if (eggsRef.current.includes(id)) return;
+      const next = [...eggsRef.current, id];
+      eggsRef.current = next;
+      setEggs(next);
+      try {
+        window.sessionStorage.setItem(EGG_KEY, JSON.stringify(next));
+      } catch {
+        /* ignore */
       }
-      if (record && cmd.trim()) setHistory((h) => (h[h.length - 1] === cmd ? h : [...h, cmd]));
-      actions.filter((a) => a.type !== 'clear').forEach((a) => actionRef.current(a));
+      push({ kind: 'achievement', title: 'Secret discovered', text: `${next.length} of ${TOTAL_EGGS} hidden commands found` });
+      if (next.length === 3) push({ kind: 'achievement', title: 'Achievement unlocked: Curious Developer', text: 'Three secrets found. You read the footnotes, too.' });
+      if (next.length === TOTAL_EGGS) push({ kind: 'achievement', title: 'Achievement unlocked: Secret Keeper', text: 'Every hidden command found. Please keep it to yourself.' });
     },
     [push],
   );
 
-  // Boot sequence. First visit plays a short animation (~3s); returning visitors,
-  // reduced-motion users and anyone who skips get the same content instantly.
-  useEffect(() => {
-    let cancelled = false;
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let seen = false;
-    try {
-      seen = window.localStorage.getItem(SEEN_KEY) === '1';
-    } catch {
-      /* storage unavailable: treat as first visit */
-    }
-    skipRef.current = reduce || seen;
-    setEntries([]);
-    setReady(false);
+  const playSteps = useCallback(
+    async (res: ParseResult, gen: number) => {
+      let lastId: number | null = null;
+      for (const s of res.then ?? []) {
+        if (!reduced()) await new Promise((r) => setTimeout(r, s.delay));
+        if (gen !== genRef.current) return false;
+        if (s.replace && lastId !== null) {
+          const target = lastId;
+          setEntries((prev) => prev.map((e) => (e.id === target && e.kind === 'output' ? { ...e, lines: s.lines } : e)));
+        } else {
+          lastId = push({ kind: 'output', lines: s.lines });
+        }
+      }
+      return true;
+    },
+    [push],
+  );
 
-    const sleep = (ms: number) =>
-      new Promise<void>((res) => {
-        if (skipRef.current) return res();
-        setTimeout(res, ms);
+  const exec = useCallback(
+    async (cmd: string) => {
+      if (busyRef.current) return;
+      const gen = genRef.current;
+      const nextHistory = cmd.trim() && historyRef.current[historyRef.current.length - 1] !== cmd ? [...historyRef.current, cmd] : historyRef.current;
+      const ctx: Ctx = { resumeAvailable: resumeRef.current, cwd: cwdRef.current, history: nextHistory, bags: bagsRef.current, animate: !reduced() };
+      const res = runCommand(cmd, ctx);
+      historyRef.current = nextHistory;
+      setHistory(nextHistory);
+
+      if (res.actions.some((a) => a.type === 'clear')) {
+        setEntries([]);
+      } else {
+        push({ kind: 'input', text: cmd, cwd: cwdRef.current });
+        if (res.lines.length) push({ kind: 'output', lines: res.lines });
+        if (res.portrait) push({ kind: 'portrait', animate: true });
+      }
+      if (res.cwd !== undefined) {
+        cwdRef.current = res.cwd;
+        setCwd(res.cwd);
+      }
+      res.actions.forEach((a) => {
+        if (a.type === 'open-guide') setGuideOpen(true);
+        else if (a.type === 'restart') setTimeout(() => restartRef.current(), 600);
+        else if (a.type !== 'clear') actionRef.current(a);
       });
+      if (res.then?.length) {
+        busyRef.current = true;
+        setBusy(true);
+        const done = await playSteps(res, gen);
+        if (gen === genRef.current) {
+          busyRef.current = false;
+          setBusy(false);
+        }
+        if (!done) return;
+      }
+      if (res.egg) registerEgg(res.egg);
+    },
+    [push, playSteps, registerEgg],
+  );
 
-    (async () => {
+  const startBoot = useCallback(
+    async (instant: boolean) => {
+      const gen = ++genRef.current;
+      skipRef.current = instant;
+      busyRef.current = false;
+      setBusy(false);
+      setEntries([]);
+      setReady(false);
+      const sleep = (ms: number) => new Promise<void>((res) => (skipRef.current ? res() : setTimeout(res, ms)));
+      const dead = () => gen !== genRef.current;
+      const compact = intro === 'compact';
+
       await sleep(300);
-      if (cancelled) return;
-      push({ kind: 'output', lines: [[g(`${site.brand} :: PROFILE INITIALIZATION`, 'cyan')], [g('')]] });
-      for (const step of BOOT_STEPS) {
+      if (dead()) return;
+      push({ kind: 'output', lines: [[g(`${site.brand} :: ${compact ? 'TERMINAL' : 'PROFILE INITIALIZATION'}`, 'cyan')], [g('')]] });
+      for (const stepText of compact ? BOOT_STEPS.slice(0, 1) : BOOT_STEPS) {
         await sleep(330);
-        if (cancelled) return;
-        push({ kind: 'output', lines: [[g('[ OK ] ', 'green'), g(step)]] });
+        if (dead()) return;
+        push({ kind: 'output', lines: [[g('[ OK ] ', 'green'), g(stepText)]] });
       }
       await sleep(300);
-      if (cancelled) return;
-      push({ kind: 'output', lines: [[g('')]] });
-      await sleep(200);
-      if (cancelled) return;
-      push({ kind: 'portrait', animate: !skipRef.current });
-      await sleep(900);
-      if (cancelled) return;
+      if (dead()) return;
+      if (!compact) {
+        push({ kind: 'output', lines: [[g('')]] });
+        await sleep(200);
+        if (dead()) return;
+        push({ kind: 'portrait', animate: !skipRef.current });
+        await sleep(900);
+        if (dead()) return;
+      }
       push({
         kind: 'output',
         lines: [
@@ -105,7 +202,8 @@ export function useTerminalSession({ resumeAvailable, onAction }: Options): Term
           [g('Java Backend Developer')],
           [g('Linux Enthusiast | Aspiring DevOps Engineer', 'muted')],
           [g('')],
-          [g("Type 'help' to explore the workspace.", 'green')],
+          [g('This is a simulated terminal: type commands, explore, find surprises.', 'muted')],
+          [g("Type 'help' to start, or open the ", 'green'), { t: 'Command Guide', tone: 'cyan', run: 'guide' }, g('.', 'green')],
         ],
       });
       try {
@@ -114,20 +212,63 @@ export function useTerminalSession({ resumeAvailable, onAction }: Options): Term
         /* ignore */
       }
       setReady(true);
-    })();
+    },
+    [push, intro],
+  );
 
+  const restart = useCallback(() => {
+    genRef.current++;
+    historyRef.current = [];
+    cwdRef.current = '';
+    bagsRef.current = {};
+    setHistory([]);
+    setCwd('');
+    setGuideOpen(false);
+    setRestartCount((n) => n + 1);
+    startBoot(true);
+  }, [startBoot]);
+
+  const restartRef = useRef(restart);
+  useEffect(() => {
+    restartRef.current = restart;
+  });
+
+  // First load. First visit plays the short animation; returning visitors and reduced-motion users get the content instantly.
+  useEffect(() => {
+    let seen = false;
+    try {
+      seen = window.localStorage.getItem(SEEN_KEY) === '1';
+    } catch {
+      /* treat as first visit */
+    }
+    eggsRef.current = readEggs();
+    setEggs(eggsRef.current);
+    startBoot(reduced() || seen);
+    const gen = genRef;
     return () => {
-      cancelled = true;
+      gen.current++;
     };
-  }, [push]);
+  }, [startBoot]);
 
   return {
     entries,
     ready,
     booting: !ready,
+    busy,
     history,
-    submit: (cmd) => exec(cmd, true),
+    cwd,
+    guideOpen,
+    setGuideOpen,
+    eggs,
+    restartCount,
+    submit: (cmd) => void exec(cmd),
     clear: () => setEntries([]),
+    restart,
+    hint: (matches) => push({ kind: 'output', lines: [matches.map((m, i) => ({ t: (i ? '  ' : '') + m, tone: 'muted' as const }))] }),
+    konami: () => {
+      push({ kind: 'output', lines: [[g('↑ ↑ ↓ ↓ ← → ← → B A', 'yellow')], [g('+30 lives. Cheat codes are not required here,', 'cyan')], [g('but the effort is respected.', 'cyan')]] });
+      registerEgg('konami');
+    },
     skipIntro: () => {
       skipRef.current = true;
     },

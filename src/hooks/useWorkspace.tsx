@@ -24,8 +24,6 @@ interface Workspace {
   setPanelOpen: (v: boolean) => void;
   paletteOpen: boolean;
   setPaletteOpen: (v: boolean) => void;
-  drawerOpen: boolean;
-  setDrawerOpen: (v: boolean) => void;
   cursor: Cursor | null;
   setCursor: (c: Cursor | null) => void;
   lastEditorFile: string | null;
@@ -47,7 +45,6 @@ export function WorkspaceProvider({ children, resumeAvailable }: { children: Rea
   const [expanded, setExpanded] = useState<Record<FolderName, boolean>>({ projects: true, skills: false, linux: false, devops: false });
   const [panelOpen, setPanelOpen] = useState(true);
   const [paletteOpen, setPaletteOpen] = useState(false);
-  const [drawerOpen, setDrawerOpen] = useState(false);
   const [cursor, setCursor] = useState<Cursor | null>(null);
   const [lastEditorFile, setLastEditorFile] = useState<string | null>(null);
   const hydrated = useRef(false);
@@ -60,7 +57,6 @@ export function WorkspaceProvider({ children, resumeAvailable }: { children: Rea
     setCursor(null);
     if (f.folder) setExpanded((e) => ({ ...e, [f.folder!]: true }));
     if (id !== 'terminal') setLastEditorFile(id);
-    setDrawerOpen(false);
   }, []);
 
   const closeTab = useCallback((id: string) => {
@@ -108,10 +104,10 @@ export function WorkspaceProvider({ children, resumeAvailable }: { children: Rea
       sidebar, setSidebar, showSidebar: (v) => setSidebarState(v), toggleSidebar: () => setSidebarState((s) => (s ? null : 'explorer')),
       expanded, toggleFolder: (f) => setExpanded((e) => ({ ...e, [f]: !e[f] })),
       panelOpen, togglePanel: () => setPanelOpen((p) => !p), setPanelOpen,
-      paletteOpen, setPaletteOpen, drawerOpen, setDrawerOpen,
+      paletteOpen, setPaletteOpen,
       cursor, setCursor, lastEditorFile, resumeAvailable,
     }),
-    [tabs, active, openFile, closeTab, activate, sidebar, setSidebar, expanded, panelOpen, paletteOpen, drawerOpen, cursor, lastEditorFile, resumeAvailable],
+    [tabs, active, openFile, closeTab, activate, sidebar, setSidebar, expanded, panelOpen, paletteOpen, cursor, lastEditorFile, resumeAvailable],
   );
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

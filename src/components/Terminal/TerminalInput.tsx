@@ -1,7 +1,7 @@
 'use client';
 
 import { forwardRef, useImperativeHandle, useRef, useState, type KeyboardEvent } from 'react';
-import { COMMAND_NAMES } from './commandParser';
+import { complete } from './commandParser';
 import { Prompt } from './TerminalOutput';
 
 export interface TerminalInputHandle { focus: () => void }
@@ -9,6 +9,9 @@ export interface TerminalInputHandle { focus: () => void }
 interface Props {
   disabled: boolean;
   history: string[];
+  cwd: string;
+  onHint: (matches: string[]) => void;
+  onKonami: () => void;
   onSubmit: (cmd: string) => void;
   onClear: () => void;
 }
@@ -18,7 +21,7 @@ interface Props {
  * mirrored by a styled span so we can draw a blinking block cursor.
  */
 export const TerminalInput = forwardRef<TerminalInputHandle, Props>(function TerminalInput(
-  { disabled, history, onSubmit, onClear },
+  { disabled, history, cwd, onHint, onKonami, onSubmit, onClear },
   ref,
 ) {
   const [value, setValue] = useState('');
@@ -27,6 +30,7 @@ export const TerminalInput = forwardRef<TerminalInputHandle, Props>(function Ter
   const histIdx = useRef<number | null>(null);
   const draft = useRef('');
   const inputRef = useRef<HTMLInputElement>(null);
+  const keys = useRef<string[]>([]);
 
   useImperativeHandle(ref, () => ({ focus: () => inputRef.current?.focus({ preventScroll: true }) }));
 
@@ -37,6 +41,15 @@ export const TerminalInput = forwardRef<TerminalInputHandle, Props>(function Ter
   };
 
   const onKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
+    // Hidden: the classic cheat code (arrows, then B and A).
+    keys.current = [...keys.current, e.key.length === 1 ? e.key.toLowerCase() : e.key].slice(-10);
+    if (keys.current.join(',') === 'ArrowUp,ArrowUp,ArrowDown,ArrowDown,ArrowLeft,ArrowRight,ArrowLeft,ArrowRight,b,a') {
+      keys.current = [];
+      e.preventDefault();
+      set('');
+      onKonami();
+      return;
+    }
     if (e.key === 'Enter') {
       e.preventDefault();
       onSubmit(value);
@@ -55,10 +68,9 @@ export const TerminalInput = forwardRef<TerminalInputHandle, Props>(function Ter
       else { histIdx.current += 1; set(history[histIdx.current]); }
     } else if (e.key === 'Tab') {
       e.preventDefault();
-      const v = value.trim().toLowerCase();
-      if (!v || v.includes(' ')) return;
-      const matches = COMMAND_NAMES.filter((c) => c.startsWith(v));
-      if (matches.length === 1) set(matches[0]);
+      const r = complete(value, cwd);
+      if (r.value !== value) set(r.value);
+      else if (r.matches.length) onHint(r.matches);
     } else if (e.ctrlKey && e.key.toLowerCase() === 'l') {
       e.preventDefault();
       onClear();
@@ -75,7 +87,7 @@ export const TerminalInput = forwardRef<TerminalInputHandle, Props>(function Ter
   return (
     <div className="relative">
       <div className="whitespace-pre-wrap break-all" aria-hidden="true">
-        <Prompt />
+        <Prompt cwd={cwd} />
         <span>{shown.slice(0, caret)}</span>
         <span className={showCursor ? 'animate-blink motion-reduce:animate-none' : 'opacity-40'}>
           <span className="inline-block h-[1.15em] w-[0.6em] translate-y-[0.2em] bg-fg/90 align-baseline">
@@ -87,7 +99,7 @@ export const TerminalInput = forwardRef<TerminalInputHandle, Props>(function Ter
       <input
         ref={inputRef}
         aria-label="Terminal command input"
-        className="absolute inset-0 h-full w-full cursor-text bg-transparent text-transparent caret-transparent opacity-0 outline-none"
+        className="absolute inset-0 h-full w-full cursor-text bg-transparent text-[16px] text-transparent caret-transparent opacity-0 outline-none"
         value={value}
         disabled={disabled}
         maxLength={200}

@@ -1,8 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { IDELayout } from '@/components/IDE/IDELayout';
-import { content } from '@/data/content.generated';
-import { projects } from '@/data/projects';
+import { DesktopGate } from '@/components/IDE/DesktopGate';
+import { MobileSite } from '@/components/Mobile/MobileSite';
 import { seo, site } from '@/data/site';
 
 export default function Home() {
@@ -22,14 +21,14 @@ export default function Home() {
 
   return (
     <>
-      <IDELayout resumeAvailable={resumeAvailable} />
-      {/* Crawler- and screen-reader-friendly summary of the content shown in the workspace. */}
-      <section className="sr-only" aria-label="Portfolio summary">
-        <h1>{site.name} — {site.headline}</h1>
-        {(content.about ?? '').split('\n').filter((l) => l.trim() && !l.startsWith('#')).map((l) => <p key={l}>{l.replace(/\*\*/g, '')}</p>)}
-        <h2>Projects</h2>
-        <ul>{projects.map((p) => <li key={p.id}>{p.name}: {p.overview}</li>)}</ul>
-      </section>
+      {/* Below 1024px: the purpose-built mobile site (server-rendered, also the crawler-friendly content). */}
+      <div className="lg:hidden">
+        <MobileSite resumeAvailable={resumeAvailable} />
+      </div>
+      {/* From 1024px: the interactive IDE workspace, loaded on demand. */}
+      <div className="hidden lg:block">
+        <DesktopGate resumeAvailable={resumeAvailable} />
+      </div>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
     </>
   );

@@ -9,7 +9,7 @@ import { cn } from '@/lib/utils';
 interface Item { id: string; label: string; hint: string; run: () => void }
 
 export function CommandPalette() {
-  const { paletteOpen, setPaletteOpen, openFile, showSidebar, setDrawerOpen } = useWorkspace();
+  const { paletteOpen, setPaletteOpen, openFile, showSidebar } = useWorkspace();
   const [q, setQ] = useState('');
   const [sel, setSel] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -19,7 +19,7 @@ export function CommandPalette() {
 
   const items = useMemo<Item[]>(() => {
     const open = (id: string) => () => openFile(id);
-    const sidebar = (v: 'projects') => () => { showSidebar(v); setDrawerOpen(true); };
+    const sidebar = (v: 'projects') => () => { showSidebar(v); };
     const curated: Item[] = [
       { id: 'about', label: 'About', hint: 'about.md', run: open('about.md') },
       { id: 'profile', label: 'Profile (terminal portrait)', hint: 'profile.txt', run: open('profile.txt') },
@@ -41,7 +41,7 @@ export function CommandPalette() {
       .filter((f) => f.folder && !curated.some((c) => c.hint === f.id))
       .map<Item>((f) => ({ id: f.id, label: f.name, hint: f.id, run: open(f.id) }));
     return [...curated, ...rest];
-  }, [openFile, showSidebar, setDrawerOpen]);
+  }, [openFile, showSidebar]);
 
   const results = useMemo(() => {
     const n = q.trim().toLowerCase();

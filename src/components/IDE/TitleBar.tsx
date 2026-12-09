@@ -1,6 +1,6 @@
 'use client';
 
-import { VscMenu, VscSearch } from 'react-icons/vsc';
+import { VscSearch } from 'react-icons/vsc';
 import { site } from '@/data/site';
 import { useWorkspace } from '@/hooks/useWorkspace';
 
@@ -16,16 +16,11 @@ function Logo() {
   );
 }
 
-export function TitleBar({ mobile }: { mobile: boolean }) {
-  const { setPaletteOpen, setDrawerOpen } = useWorkspace();
+export function TitleBar() {
+  const { setPaletteOpen } = useWorkspace();
   return (
     <header className="flex h-9 shrink-0 items-center justify-between gap-3 bg-titlebar px-3 text-fg2">
       <div className="flex min-w-0 items-center gap-3">
-        {mobile && (
-          <button type="button" aria-label="Open file explorer" onClick={() => setDrawerOpen(true)} className="-ml-1 flex h-9 w-9 items-center justify-center rounded hover:bg-white/10 hover:text-white">
-            <VscMenu size={20} />
-          </button>
-        )}
         <Logo />
       </div>
       <p className="hidden truncate text-xs md:block">{site.windowTitle}</p>

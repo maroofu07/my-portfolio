@@ -47,3 +47,24 @@ Place the PDF at `public/resume.pdf`. If it is missing, the UI shows an "unavail
 ## Shortcuts
 
 `Ctrl/Cmd + K` command palette · `Ctrl + \`` toggle terminal panel · terminal: `↑/↓` history, `Tab` complete, `Ctrl+L` clear.
+
+## Terminal playground
+
+The terminal is a simulation: every command is static text from a central registry
+(`src/components/Terminal/registry.ts`, `funCommands.ts`), matched by `commandParser.ts`. Nothing is
+executed, no network requests are made, and it never touches the visitor's machine.
+
+- Categories: Portfolio, Linux Basics, Developer Tools, Fun & Easter Eggs, plus hidden commands (not listed in `help` or the guide).
+- Simulated file system (`fs.ts`) built from the portfolio file list: `cd`, `ls`, `ls -la`, `tree`, `cat`, `pwd`.
+- Command Guide (`Commands` button, `guide`, or `Ctrl+/`): search, categories, one-click **Try it**.
+- History (↑/↓), Tab completion (commands, subcommands, paths), restart button (`reboot` too), reduced-motion aware.
+- Hidden Easter eggs are tracked per browser session (`sessionStorage`); no personal data is stored.
+- Phones: an opt-in terminal section at the bottom of the mobile page (loaded on demand).
+
+## Interactive portrait (DitherVeil-style)
+
+The interactive profile portrait (mobile hero, `profile.txt`) is a Floyd–Steinberg dithered pixel portrait that reveals colour
+under the pointer (`src/components/Features/DitherVeil.tsx`, WebGL via `ogl`). Touch screens: tap once to reveal, tap again to
+return; a "Show colour" button works everywhere. Both layers are built at runtime from the small generated portrait buffer, so no
+photograph or new image file is served. If WebGL is unavailable it falls back to a 2D version; reduced motion disables pointer animation.
+It is separate from the terminal portrait, which keeps its Half-block / Pixel / ASCII style selector (terminal, `portrait` command, boot screen, and the "styles" card on mobile).

@@ -4,7 +4,10 @@
 
 :root { color-scheme: dark; }
 
-html, body { height: 100%; overflow: hidden; }
+/* Small screens use the mobile site, which scrolls the page; the IDE workspace (>= 1024px) owns its own scrolling. */
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+@media (min-width: 1024px) { html, body { height: 100%; overflow: hidden; } }
 
 body {
   @apply bg-app font-sans text-fg antialiased;
@@ -21,6 +24,13 @@ body {
 ::selection { background: #264F78; }
 
 :focus-visible { outline: 1px solid #007ACC; outline-offset: -1px; }
+/* Mobile site: a clearer ring that sits outside the element. */
+.lg\:hidden :focus-visible { outline: 2px solid #4EC9B0; outline-offset: 2px; }
+
+/* Smooth, restrained state changes everywhere (utility classes still win). */
+@layer base {
+  a, button, summary, [role='radio'] { transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease; }
+}
 
 .tok-comment { color: #6A9955; font-style: italic; }
 .tok-string { color: #CE9178; }
@@ -38,3 +48,31 @@ body {
 .portrait-reveal { animation: portrait-reveal 0.9s steps(36, end) both; }
 .portrait-canvas { transition: opacity 0.28s ease; }
 @media (prefers-reduced-motion: reduce) { .portrait-reveal { animation: none; } .portrait-canvas { transition: none; } }
+
+/* ---- Mobile site motion (CSS only; no layout shift: opacity/transform only) ---- */
+@keyframes rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+.rise { animation: rise 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both; animation-delay: var(--d, 0ms); }
+.reveal-hidden { opacity: 0; transform: translateY(14px); }
+.reveal-shown { transition: opacity 0.55s ease, transform 0.55s cubic-bezier(0.2, 0.7, 0.2, 1); transition-delay: var(--d, 0ms); }
+@media (prefers-reduced-motion: reduce) {
+  .rise { animation: none; }
+  .reveal-hidden { opacity: 1; transform: none; }
+  .reveal-shown { transition: none; }
+}
+/* Native <details> disclosure arrow */
+details > summary { list-style: none; }
+details > summary::-webkit-details-marker { display: none; }
+details[open] > summary .chev { transform: rotate(180deg); }
+.chev { transition: transform 0.2s ease; }
+@media (prefers-reduced-motion: reduce) { .chev { transition: none; } }
+
+/* Terminal playground: achievement toast, restart refresh, guide panel. */
+@keyframes term-pop { from { opacity: 0; transform: translateY(4px) scale(0.98); } to { opacity: 1; transform: none; } }
+@keyframes term-refresh { 0% { opacity: 0.15; filter: blur(1px); } 100% { opacity: 1; filter: none; } }
+@keyframes spin-once { to { transform: rotate(360deg); } }
+.term-pop { animation: term-pop 0.22s ease-out both; }
+.term-refresh { animation: term-refresh 0.35s ease-out both; }
+.spin-once { animation: spin-once 0.5s ease-in-out; }
+@media (prefers-reduced-motion: reduce) {
+  .term-pop, .term-refresh, .spin-once { animation: none !important; }
+}

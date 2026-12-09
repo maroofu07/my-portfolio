@@ -17,6 +17,11 @@ module.exports = {
         muted: '#858585',
         hover: '#2A2D2E',
         selected: '#37373D',
+        /* Mobile portfolio palette: a calmer, deeper take on the workspace colours. */
+        ink: { 950: '#0B0D10', 900: '#0F1216', 800: '#151A20', 700: '#1C222A', line: '#262D36', line2: '#364050' },
+        snow: '#E8EBEF',
+        mist: '#A3ADBA',
+        dim: '#7D8795',
         syn: {
           green: '#6A9955',
           blue: '#9CDCFE',
@@ -36,6 +41,7 @@ module.exports = {
         blink: { '0%,49%': { opacity: '1' }, '50%,100%': { opacity: '0' } },
       },
       animation: { blink: 'blink 1.06s steps(1) infinite' },
+      screens: { short: { raw: '(max-height: 480px)' } },
     },
   },
   plugins: [],

@@ -22,13 +22,15 @@ interface Props {
   animate?: boolean;
   /** Hide the style selector (e.g. in tight spaces). */
   showControls?: boolean;
+  /** default: up to 480px; compact: small thumbnail (short panels); fill: the width of its container. */
+  size?: 'default' | 'compact' | 'fill';
 }
 
 /**
  * Terminal portrait generated locally from the owner's photograph (scripts/make-portrait.py).
  * Three styles share one small pixel buffer: colour half-block (default), pixel terminal, colour ASCII.
  */
-export function PortraitView({ animate = true, showControls = true }: Props) {
+export function PortraitView({ animate = true, showControls = true, size = 'default' }: Props) {
   const compact = useMediaQuery('(max-width: 639px)');
   const [mode, setMode] = usePortraitMode();
   const [buf, setBuf] = useState<Buffer | null>(null);
@@ -76,7 +78,7 @@ export function PortraitView({ animate = true, showControls = true }: Props) {
   }
 
   return (
-    <figure className="m-0 w-full max-w-[480px]">
+    <figure className={cn('m-0 w-full', size === 'default' && 'max-w-[480px] 2xl:max-w-[540px]', size === 'compact' && 'max-w-[190px]')}>
       <div
         role="img"
         aria-label={`Terminal-style colour portrait of Maroof Uddin (${PORTRAIT_MODES.find((m) => m.id === mode)?.label.toLowerCase()} style)`}
@@ -106,7 +108,7 @@ export function PortraitView({ animate = true, showControls = true }: Props) {
               title={m.hint}
               onClick={() => setMode(m.id)}
               className={cn(
-                'rounded-sm border px-2 py-1 transition-colors',
+                'min-h-10 rounded-md border px-3 py-1.5 transition-colors lg:min-h-0 lg:rounded-sm lg:px-2 lg:py-1',
                 mode === m.id ? 'border-status bg-status/20 text-fg' : 'border-line text-muted hover:text-fg',
               )}
             >
