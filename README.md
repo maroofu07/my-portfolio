@@ -30,7 +30,7 @@ Everything visitors see lives in `src/data/`:
 ### Markdown notes and the terminal portrait
 
 - Long-form notes (about, experience, Linux and DevOps notes, `bash-scripting.sh`) live in `src/content/`. `npm run content` (run automatically before `dev`/`build`) bundles them into `src/data/content.generated.ts`.
-- The terminal portrait is a colour pixel thumbnail (112x130) generated locally from your photograph and drawn in three styles in the browser: colour half-block (default), pixel terminal and colour ASCII. Keep the photo at `assets/portrait/portrait-source.png` (the folder is git-ignored, so it can never be committed) and run `npm run portrait` (needs Python with Pillow, numpy, opencv). Only the generated thumbnail data in `src/data/portrait*.generated.ts` ships; the photograph itself is never served. If the data fails to load or canvas is unavailable, the UI shows a small placeholder.
+- The terminal portrait is a colour pixel thumbnail (112x130) generated locally from your photograph and turned into particles in the browser. Keep the photo at `assets/portrait/portrait-source.png` (the folder is git-ignored, so it can never be committed) and run `npm run portrait` (needs Python with Pillow, numpy, opencv). Only the generated thumbnail data in `src/data/portrait*.generated.ts` ships; the photograph itself is never served. If the data fails to load or canvas is unavailable, the UI shows a small placeholder.
 
 ## Terminal safety
 
@@ -61,10 +61,8 @@ executed, no network requests are made, and it never touches the visitor's machi
 - Hidden Easter eggs are tracked per browser session (`sessionStorage`); no personal data is stored.
 - Phones: an opt-in terminal section at the bottom of the mobile page (loaded on demand).
 
-## Interactive portrait (DitherVeil-style)
+## Entry splash and particle portrait
 
-The interactive profile portrait (mobile hero, `profile.txt`) is a Floyd–Steinberg dithered pixel portrait that reveals colour
-under the pointer (`src/components/Features/DitherVeil.tsx`, WebGL via `ogl`). Touch screens: tap once to reveal, tap again to
-return; a "Show colour" button works everywhere. Both layers are built at runtime from the small generated portrait buffer, so no
-photograph or new image file is served. If WebGL is unavailable it falls back to a 2D version; reduced motion disables pointer animation.
-It is separate from the terminal portrait, which keeps its Half-block / Pixel / ASCII style selector (terminal, `portrait` command, boot screen, and the "styles" card on mobile).
+**Splash.** First visit: a ~4 s typed boot sequence (`INITIALIZING MAROOF.DEV...` → workspace loading with a progress bar → three status lines) that fades into the IDE. Returning visits get a ~1 s "workspace restored" line; `prefers-reduced-motion` skips it. Click, Esc, Enter, Space or the Skip button dismiss it. The overlay is server-rendered (no flash of the page), hidden without JavaScript, and fades out by itself after 9 s if scripts never start. It never replays on in-app navigation (`src/lib/splash.ts` holds the state; the terminal and portrait wait for it). Seen flag: `localStorage["maroofdev:splash-seen"]`.
+
+**Portrait.** There is one portrait everywhere (terminal boot and `portrait` command, `profile.txt`, mobile hero): about 10 000 independently animated particles on a Canvas 2D (`src/lib/particleEngine.ts`, `src/components/Features/PortraitView.tsx`, no dependencies). Positions and colours come from the small generated buffer in `src/data/portrait.pixels.generated.ts`; no photograph is loaded. Particles start scattered, spring to their places, then keep a gentle drift. The pointer pushes nearby particles aside with a soft light that follows it, and they ease back; a click or tap adds a ripple. Rendering pauses off-screen and when the tab is hidden, idles at ~30 fps, uses a lighter particle budget on touch/small screens, shows a static portrait under reduced motion, and falls back to a placeholder if canvas is unavailable.

@@ -1,7 +1,6 @@
 'use client';
 
 import { site } from '@/data/site';
-import { DitherPortrait } from './DitherPortrait';
 import { PortraitView } from './PortraitView';
 
 const rows: [string, string][] = [
@@ -20,8 +19,7 @@ export function ProfileView() {
         <span className="text-syn-green">maroof@portfolio</span>:<span className="text-syn-blue">~</span>$ cat profile.txt
       </p>
       <div className="flex flex-col gap-6 lg:flex-row lg:items-start">
-        <div className="w-full max-w-[512px] shrink-0 space-y-6">
-          <DitherPortrait className="max-w-[360px]" />
+        <div className="w-full max-w-[460px] shrink-0">
           <div className="rounded-sm bg-term p-4"><PortraitView /></div>
         </div>
         <dl className="min-w-0 space-y-1.5 font-mono text-[13px]">
@@ -31,7 +29,7 @@ export function ProfileView() {
               <dd className="min-w-0 text-fg">{v}</dd>
             </div>
           ))}
-          <p className="pt-4 text-xs text-muted"># Portraits are generated locally from a photograph (scripts/make-portrait.py). Hover the top one to reveal colour; pick a terminal style under the lower one.</p>
+          <p className="pt-4 text-xs text-muted"># The portrait is drawn by particles from a small locally generated buffer (scripts/make-portrait.py); no photograph is loaded. Move the pointer over it, or touch it.</p>
         </dl>
       </div>
     </div>

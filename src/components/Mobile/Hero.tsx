@@ -1,6 +1,5 @@
 import { VscArrowRight, VscMail } from 'react-icons/vsc';
 import { site } from '@/data/site';
-import { DitherPortrait } from '../Features/DitherPortrait';
 import { PortraitView } from '../Features/PortraitView';
 
 const ROLES = [site.role, ...site.roleSecondary.split('|').map((r) => r.trim())];
@@ -36,19 +35,17 @@ export function Hero() {
         </div>
 
         <div className="rise mx-auto w-full max-w-[420px] space-y-3 md:max-w-none" style={{ '--d': '350ms' } as React.CSSProperties}>
-          <DitherPortrait />
-          <details className="group overflow-hidden rounded-2xl border border-ink-line bg-term">
-            <summary className="flex min-h-11 cursor-pointer list-none items-center gap-1.5 px-3.5 font-mono text-[11px] text-dim hover:text-mist">
+          <div className="overflow-hidden rounded-2xl border border-ink-line bg-term">
+            <div className="flex min-h-11 items-center gap-1.5 px-3.5 font-mono text-[11px] text-dim">
               <span className="h-2.5 w-2.5 rounded-full bg-ink-line2" aria-hidden />
               <span className="h-2.5 w-2.5 rounded-full bg-ink-line2" aria-hidden />
               <span className="h-2.5 w-2.5 rounded-full bg-ink-line2" aria-hidden />
               <span className="ml-2 min-w-0 truncate">maroof@portfolio:~$ render --portrait</span>
-              <span className="ml-auto shrink-0 text-mist group-open:hidden">styles</span>
-            </summary>
+            </div>
             <div className="border-t border-ink-line p-3 sm:p-4">
               <PortraitView size="fill" />
             </div>
-          </details>
+          </div>
         </div>
       </div>
     </section>

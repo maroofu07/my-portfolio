@@ -75,7 +75,7 @@ export function TerminalOutput({ entries, onRun, compact = false }: { entries: E
             <div key={e.id} className="my-1 text-muted">[ portrait rendered in the Terminal tab ]</div>
           ) : (
             <div key={e.id} className="my-3 block w-full max-w-[500px] rounded-xl border border-white/10 bg-black/40 p-2.5 shadow-[0_10px_30px_-10px_rgba(0,0,0,0.8)] 2xl:max-w-[560px]">
-              <PortraitView animate={e.animate} size="default" showControls />
+              <PortraitView animate={e.animate} size="default" />
             </div>
           )
         ) : (

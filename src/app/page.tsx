@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { BootSplash } from '@/components/Boot/BootSplash';
 import { DesktopGate } from '@/components/IDE/DesktopGate';
 import { MobileSite } from '@/components/Mobile/MobileSite';
 import { seo, site } from '@/data/site';
@@ -21,6 +22,9 @@ export default function Home() {
 
   return (
     <>
+      {/* Entry splash: server-rendered overlay, removed by the client; hidden without JS (see globals.css). */}
+      <BootSplash />
+      <noscript><style>{'.boot-splash{display:none!important}'}</style></noscript>
       {/* Below 1024px: the purpose-built mobile site (server-rendered, also the crawler-friendly content). */}
       <div className="lg:hidden">
         <MobileSite resumeAvailable={resumeAvailable} />

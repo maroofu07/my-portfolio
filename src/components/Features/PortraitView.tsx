@@ -1,13 +1,13 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { PORTRAIT_H, PORTRAIT_PALETTE, PORTRAIT_W } from '@/data/portrait.generated';
-import { usePortraitMode } from '@/hooks/usePortraitMode';
-import { useMediaQuery } from '@/hooks/useMediaQuery';
-import { decodePixels, drawAscii, drawHalfBlock, drawPixel, PORTRAIT_MODES, type Buffer, type PortraitMode } from '@/lib/portrait';
+import { PORTRAIT_H, PORTRAIT_W } from '@/data/portrait.generated';
+import { decodePixels, type Buffer } from '@/lib/portrait';
+import { splash } from '@/lib/splash';
+import { ParticleEngine, type AnimateMode, type Phase } from '@/lib/particleEngine';
 import { cn } from '@/lib/utils';
 
-/** Shown if the portrait data or the canvas renderer fails. */
+/** Shown if the portrait data or canvas fails. */
 const FALLBACK = [
   '      .-""""-.',
   '     /  .--.  \\',
@@ -18,55 +18,110 @@ const FALLBACK = [
 ];
 
 interface Props {
-  /** Play the top-to-bottom "rendering" reveal. */
-  animate?: boolean;
-  /** Hide the style selector (e.g. in tight spaces). */
-  showControls?: boolean;
-  /** default: up to 480px; compact: small thumbnail (short panels); fill: the width of its container. */
+  /** full: scatter then assemble (~2.5s); quick: short assembly for returning visits; none/false: already assembled. */
+  animate?: AnimateMode | boolean;
+  /** default: up to 480px; compact: small thumbnail; fill: the width of its container. */
   size?: 'default' | 'compact' | 'fill';
+  className?: string;
 }
 
+const norm = (a: Props['animate']): AnimateMode => (a === false ? 'none' : a === true || a === undefined ? 'full' : a);
+
 /**
- * Terminal portrait generated locally from the owner's photograph (scripts/make-portrait.py).
- * Three styles share one small pixel buffer: colour half-block (default), pixel terminal, colour ASCII.
+ * The portrait: ~thousands of independent particles that assemble into a face, stay subtly alive,
+ * and react to the pointer or a touch. Particle data comes only from the small generated portrait
+ * buffer; the original photograph is never shipped.
  */
-export function PortraitView({ animate = true, showControls = true, size = 'default' }: Props) {
-  const compact = useMediaQuery('(max-width: 639px)');
-  const [mode, setMode] = usePortraitMode();
+export function PortraitView({ animate = 'full', size = 'default', className }: Props) {
+  const mode = norm(animate);
   const [buf, setBuf] = useState<Buffer | null>(null);
   const [failed, setFailed] = useState(false);
-  const canvases = useRef<Partial<Record<PortraitMode, HTMLCanvasElement | null>>>({});
-  const drawn = useRef<Partial<Record<PortraitMode, string>>>({});
+  const [phase, setPhase] = useState<Phase | 'loading'>('loading');
+  const [count, setCount] = useState(0);
+  const root = useRef<HTMLDivElement>(null);
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const [active, setActive] = useState(false);
 
-  // The pixel data is a separate chunk, loaded on demand so it never blocks first paint.
+  // Nothing is decoded until the portrait is actually near the viewport (keeps the hidden mobile hero idle on desktop).
   useEffect(() => {
+    const el = root.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setActive(true); io.disconnect(); } }, { rootMargin: '200px' });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (!active) return;
     let alive = true;
-    import('@/data/portrait.pixels.generated')
-      .then((m) => {
-        if (alive) setBuf(decodePixels(m.default, PORTRAIT_W, PORTRAIT_H));
-      })
+    // Do not start assembling underneath the entry splash.
+    splash.whenDone()
+      .then(() => import('@/data/portrait.pixels.generated'))
+      .then((m) => alive && setBuf(decodePixels(m.default, PORTRAIT_W, PORTRAIT_H)))
       .catch(() => alive && setFailed(true));
     return () => {
       alive = false;
     };
-  }, []);
+  }, [active]);
 
-  // Draw the active style the first time it is shown (and again if the density changes).
   useEffect(() => {
-    if (!buf) return;
-    const canvas = canvases.current[mode];
-    if (!canvas) return;
-    const key = compact ? 'compact' : 'full';
-    if (drawn.current[mode] === key) return;
+    const el = root.current, cv = canvas.current;
+    if (!buf || !el || !cv) return;
+    let engine: ParticleEngine;
+    const reduceMq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const light = window.matchMedia('(pointer: coarse)').matches || window.innerWidth < 640;
     try {
-      if (mode === 'halfblock') drawHalfBlock(canvas, buf);
-      else if (mode === 'pixel') drawPixel(canvas, buf, PORTRAIT_PALETTE, compact ? 48 : 64);
-      else drawAscii(canvas, buf, compact ? 104 : 120);
-      drawn.current[mode] = key;
+      engine = new ParticleEngine(cv, buf, { animate: mode, reduced: reduceMq.matches, light, onPhase: setPhase });
     } catch {
       setFailed(true);
+      return;
     }
-  }, [buf, mode, compact]);
+    setCount(engine.count);
+    const dprCap = light ? 1.5 : 2;
+    const size = () => engine.resize(el.clientWidth, Math.min(window.devicePixelRatio || 1, dprCap));
+    size();
+    const ro = new ResizeObserver(size);
+    ro.observe(el);
+    const io = new IntersectionObserver(([e]) => engine.setVisible(e.isIntersecting), { threshold: 0.01 });
+    io.observe(el);
+    const onVis = () => engine.setTabHidden(document.hidden);
+    document.addEventListener('visibilitychange', onVis);
+    const onReduce = () => engine.setReduced(reduceMq.matches);
+    reduceMq.addEventListener('change', onReduce);
+
+    const local = (e: PointerEvent) => {
+      const r = el.getBoundingClientRect();
+      return [e.clientX - r.left, e.clientY - r.top] as const;
+    };
+    const onMove = (e: PointerEvent) => {
+      if (e.pointerType === 'touch' && !(e.buttons & 1) && e.pressure === 0) return;
+      const [x, y] = local(e);
+      engine.pointer(x, y, true);
+    };
+    const onDown = (e: PointerEvent) => { const [x, y] = local(e); engine.pointer(x, y, true); engine.ripple(x, y); };
+    const onUp = (e: PointerEvent) => { if (e.pointerType !== 'mouse') engine.pointer(-1e4, -1e4, false); };
+    const onLeave = () => engine.pointer(-1e4, -1e4, false);
+    el.addEventListener('pointermove', onMove);
+    el.addEventListener('pointerdown', onDown);
+    el.addEventListener('pointerup', onUp);
+    el.addEventListener('pointercancel', onLeave);
+    el.addEventListener('pointerleave', onLeave);
+
+    return () => {
+      ro.disconnect();
+      io.disconnect();
+      document.removeEventListener('visibilitychange', onVis);
+      reduceMq.removeEventListener('change', onReduce);
+      el.removeEventListener('pointermove', onMove);
+      el.removeEventListener('pointerdown', onDown);
+      el.removeEventListener('pointerup', onUp);
+      el.removeEventListener('pointercancel', onLeave);
+      el.removeEventListener('pointerleave', onLeave);
+      engine.destroy();
+    };
+    // The engine is created once per portrait; `mode` is the initial animation request only.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [buf]);
 
   if (failed) {
     return (
@@ -78,45 +133,19 @@ export function PortraitView({ animate = true, showControls = true, size = 'defa
   }
 
   return (
-    <figure className={cn('m-0 w-full', size === 'default' && 'max-w-[480px] 2xl:max-w-[540px]', size === 'compact' && 'max-w-[190px]')}>
+    <figure className={cn('m-0 w-full', size === 'default' && 'max-w-[480px] 2xl:max-w-[540px]', size === 'compact' && 'max-w-[190px]', className)}>
       <div
+        ref={root}
         role="img"
-        aria-label={`Terminal-style colour portrait of Maroof Uddin (${PORTRAIT_MODES.find((m) => m.id === mode)?.label.toLowerCase()} style)`}
-        className={cn('relative w-full overflow-hidden', animate && buf && 'portrait-reveal')}
-        style={{ aspectRatio: `${PORTRAIT_W} / ${PORTRAIT_H}` }}
+        aria-label="Particle portrait of Maroof Uddin. Move the pointer over it, or touch it, and the particles react."
+        data-testid="particle-portrait"
+        data-phase={phase}
+        data-particles={count}
+        className="relative w-full select-none overflow-hidden rounded-md"
+        style={{ aspectRatio: `${PORTRAIT_W} / ${PORTRAIT_H}`, touchAction: 'pan-y' }}
       >
-        {PORTRAIT_MODES.map((m) => (
-          <canvas
-            key={m.id}
-            ref={(el) => {
-              canvases.current[m.id] = el;
-            }}
-            aria-hidden="true"
-            className={cn('portrait-canvas absolute inset-0 h-full w-full', mode === m.id ? 'opacity-100' : 'pointer-events-none opacity-0')}
-          />
-        ))}
+        <canvas ref={canvas} aria-hidden="true" className="absolute inset-0 h-full w-full" />
       </div>
-      {showControls && (
-        <div role="radiogroup" aria-label="Portrait style" className="mt-3 flex flex-wrap items-center gap-1.5 font-mono text-[11px]">
-          <span className="mr-1 text-muted">style</span>
-          {PORTRAIT_MODES.map((m) => (
-            <button
-              key={m.id}
-              type="button"
-              role="radio"
-              aria-checked={mode === m.id}
-              title={m.hint}
-              onClick={() => setMode(m.id)}
-              className={cn(
-                'min-h-10 rounded-md border px-3 py-1.5 transition-colors lg:min-h-0 lg:rounded-sm lg:px-2 lg:py-1',
-                mode === m.id ? 'border-status bg-status/20 text-fg' : 'border-line text-muted hover:text-fg',
-              )}
-            >
-              {m.label}
-            </button>
-          ))}
-        </div>
-      )}
     </figure>
   );
 }

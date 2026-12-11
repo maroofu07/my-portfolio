@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { site } from '@/data/site';
 import { runCommand } from './commandParser';
 import { EGG_IDS } from './funCommands';
+import { splash } from '@/lib/splash';
 import type { Ctx } from './kit';
 import type { Entry, Line, NewEntry, ParseResult, TerminalAction } from './types';
 
@@ -138,7 +139,7 @@ export function useTerminalSession({ resumeAvailable, onAction, intro = 'full' }
       } else {
         push({ kind: 'input', text: cmd, cwd: cwdRef.current });
         if (res.lines.length) push({ kind: 'output', lines: res.lines });
-        if (res.portrait) push({ kind: 'portrait', animate: true });
+        if (res.portrait) push({ kind: 'portrait', animate: reduced() ? 'none' : 'full' });
       }
       if (res.cwd !== undefined) {
         cwdRef.current = res.cwd;
@@ -165,7 +166,7 @@ export function useTerminalSession({ resumeAvailable, onAction, intro = 'full' }
   );
 
   const startBoot = useCallback(
-    async (instant: boolean) => {
+    async (instant: boolean, viaSplash = false) => {
       const gen = ++genRef.current;
       skipRef.current = instant;
       busyRef.current = false;
@@ -190,7 +191,7 @@ export function useTerminalSession({ resumeAvailable, onAction, intro = 'full' }
         push({ kind: 'output', lines: [[g('')]] });
         await sleep(200);
         if (dead()) return;
-        push({ kind: 'portrait', animate: !skipRef.current });
+        push({ kind: 'portrait', animate: reduced() ? 'none' : instant && !viaSplash ? 'quick' : 'full' });
         await sleep(900);
         if (dead()) return;
       }
@@ -243,9 +244,16 @@ export function useTerminalSession({ resumeAvailable, onAction, intro = 'full' }
     }
     eggsRef.current = readEggs();
     setEggs(eggsRef.current);
-    startBoot(reduced() || seen);
     const gen = genRef;
+    let live = true;
+    // The entry splash already played the boot text; wait for it, then show the text at once and let the portrait assemble.
+    splash.whenDone().then(() => {
+      if (!live) return;
+      const viaSplash = splash.mode === 'full';
+      startBoot(reduced() || seen || viaSplash, viaSplash && !reduced());
+    });
     return () => {
+      live = false;
       gen.current++;
     };
   }, [startBoot]);

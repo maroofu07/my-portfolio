@@ -42,7 +42,7 @@ export interface ParseResult {
 export type Entry =
   | { id: number; kind: 'input'; text: string; cwd: string }
   | { id: number; kind: 'output'; lines: Line[] }
-  | { id: number; kind: 'portrait'; animate: boolean }
+  | { id: number; kind: 'portrait'; animate: 'full' | 'quick' | 'none' }
   | { id: number; kind: 'achievement'; title: string; text: string };
 
 /** An entry before it is given an id (distributes Omit over the union). */
