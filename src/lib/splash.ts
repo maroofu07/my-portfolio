@@ -1,5 +1,5 @@
 /**
- * Tiny shared state for the entry splash, so the terminal and the particle portrait can wait for it
+ * Tiny shared state for the entry splash, so the terminal and the portrait can wait for it
  * instead of animating underneath the overlay. Module-level on purpose: it survives re-renders and
  * client-side navigation, which is what keeps the sequence from replaying.
  */

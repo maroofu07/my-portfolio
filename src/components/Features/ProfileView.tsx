@@ -29,7 +29,7 @@ export function ProfileView() {
               <dd className="min-w-0 text-fg">{v}</dd>
             </div>
           ))}
-          <p className="pt-4 text-xs text-muted"># The portrait is drawn by particles from a small locally generated buffer (scripts/make-portrait.py); no photograph is loaded. Move the pointer over it, or touch it.</p>
+          <p className="pt-4 text-xs text-muted"># A stylised portrait generated locally (scripts/make-portrait.py); the photograph itself is never served. Move your cursor: the eyes follow it.</p>
         </dl>
       </div>
     </div>

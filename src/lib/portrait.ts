@@ -1,6 +1,6 @@
 /**
  * Decodes the generated portrait buffer (see scripts/make-portrait.py).
- * It is a 112x130 thumbnail; no photograph is ever loaded. The particle engine turns it into particles.
+ * It is a 112x130 thumbnail; no photograph is ever loaded. The eye engine composites the eyes on top.
  */
 export interface Buffer {
   w: number;

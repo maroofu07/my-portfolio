@@ -139,7 +139,7 @@ export function useTerminalSession({ resumeAvailable, onAction, intro = 'full' }
       } else {
         push({ kind: 'input', text: cmd, cwd: cwdRef.current });
         if (res.lines.length) push({ kind: 'output', lines: res.lines });
-        if (res.portrait) push({ kind: 'portrait', animate: reduced() ? 'none' : 'full' });
+        if (res.portrait) push({ kind: 'portrait' });
       }
       if (res.cwd !== undefined) {
         cwdRef.current = res.cwd;
@@ -166,7 +166,7 @@ export function useTerminalSession({ resumeAvailable, onAction, intro = 'full' }
   );
 
   const startBoot = useCallback(
-    async (instant: boolean, viaSplash = false) => {
+    async (instant: boolean) => {
       const gen = ++genRef.current;
       skipRef.current = instant;
       busyRef.current = false;
@@ -191,7 +191,7 @@ export function useTerminalSession({ resumeAvailable, onAction, intro = 'full' }
         push({ kind: 'output', lines: [[g('')]] });
         await sleep(200);
         if (dead()) return;
-        push({ kind: 'portrait', animate: reduced() ? 'none' : instant && !viaSplash ? 'quick' : 'full' });
+        push({ kind: 'portrait' });
         await sleep(900);
         if (dead()) return;
       }
@@ -250,7 +250,7 @@ export function useTerminalSession({ resumeAvailable, onAction, intro = 'full' }
     splash.whenDone().then(() => {
       if (!live) return;
       const viaSplash = splash.mode === 'full';
-      startBoot(reduced() || seen || viaSplash, viaSplash && !reduced());
+      startBoot(reduced() || seen || viaSplash);
     });
     return () => {
       live = false;
