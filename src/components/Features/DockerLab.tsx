@@ -32,11 +32,11 @@ export function DockerLab() {
 
       <H2>Dockerfile</H2>
       <ExampleNotice>Illustrative Dockerfile for a Spring Boot jar, not taken from a specific deployed project.</ExampleNotice>
-      <div className="rounded-sm border border-line bg-[#1A1A1A] py-3"><CodeView code={dockerfileExample} lang="dockerfile" label="Illustrative Dockerfile" /></div>
+      <div className="rounded-sm border border-line bg-codebg py-3"><CodeView code={dockerfileExample} lang="dockerfile" label="Illustrative Dockerfile" /></div>
 
       <H2>Docker Compose</H2>
       <ExampleNotice>Illustrative compose file: an application container plus a MySQL container. Credentials come from environment variables.</ExampleNotice>
-      <div className="rounded-sm border border-line bg-[#1A1A1A] py-3"><CodeView code={composeExample} lang="yaml" label="Illustrative docker-compose.yml" /></div>
+      <div className="rounded-sm border border-line bg-codebg py-3"><CodeView code={composeExample} lang="yaml" label="Illustrative docker-compose.yml" /></div>
 
       <H2>Container-to-database architecture</H2>
       <div className="flex flex-col items-center gap-2 sm:flex-row sm:justify-center" role="img" aria-label="Diagram: client calls the app container on port 8080, which connects to the MySQL container on port 3306, backed by a volume">

@@ -10,6 +10,7 @@ import { CICDLab } from '../Features/CICDLab';
 import { ContactView } from '../Features/ContactView';
 import { DockerLab } from '../Features/DockerLab';
 import { LinuxCommands } from '../Features/LinuxCommands';
+import { LinuxLab } from '../Lab/LinuxLab';
 import { ProfileView } from '../Features/ProfileView';
 import { RoadmapView } from '../Features/RoadmapView';
 import { ScriptView } from '../Features/ScriptView';
@@ -23,7 +24,7 @@ function EmptyState() {
   const { openFile, setPaletteOpen } = useWorkspace();
   return (
     <div className="flex h-full flex-col items-center justify-center gap-4 px-6 text-center text-fg2">
-      <p className="font-mono text-4xl text-white/10">{'{ }'}</p>
+      <p className="font-mono text-4xl text-wash/10">{'{ }'}</p>
       <p className="text-sm">No file is open.</p>
       <div className="flex flex-wrap justify-center gap-2 text-sm">
         <button type="button" onClick={() => setPaletteOpen(true)} className="rounded-sm border border-line px-3 py-1.5 hover:bg-hover">Open command palette <kbd className="ml-1 font-mono text-xs text-muted">Ctrl K</kbd></button>
@@ -46,6 +47,7 @@ function Content({ id }: { id: string }) {
     case 'skills': return <SkillViewer groupId={f.ref ?? ''} />;
     case 'project': return <ProjectViewer projectId={f.ref ?? ''} />;
     case 'linux-commands': return <LinuxCommands />;
+    case 'linux-lab': return <LinuxLab />;
     case 'docker-lab': return <DockerLab />;
     case 'aws-lab': return <AWSLab />;
     case 'cicd-lab': return <CICDLab />;

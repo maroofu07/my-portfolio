@@ -20,7 +20,7 @@ export function ProfileView() {
       </p>
       <div className="flex flex-col gap-6 lg:flex-row lg:items-start">
         <div className="w-full max-w-[460px] shrink-0">
-          <div className="rounded-sm bg-term p-4"><PortraitView /></div>
+          <div data-theme="dark" className="rounded-sm bg-term p-4"><PortraitView /></div>
         </div>
         <dl className="min-w-0 space-y-1.5 font-mono text-[13px]">
           {rows.map(([k, v]) => (

@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { site } from '@/data/site';
+import { mailtoHref, whatsappHref } from '@/lib/contact';
 import { runCommand } from './commandParser';
 import { EGG_IDS } from './funCommands';
 import { splash } from '@/lib/splash';
@@ -200,9 +201,19 @@ export function useTerminalSession({ resumeAvailable, onAction, intro = 'full' }
         lines: [
           [g('')],
           [{ t: site.name, tone: 'yellow', bold: true }],
-          [g('Java Backend Developer')],
-          [g('Linux Enthusiast | Aspiring DevOps Engineer', 'muted')],
+          [g(site.role)],
+          [g(site.roleSecondary, 'muted')],
           [g('')],
+          [
+            g('Connect: ', 'muted'),
+            ...([
+              site.github && { t: 'GitHub', tone: 'cyan' as const, href: site.github },
+              site.linkedin && { t: 'LinkedIn', tone: 'cyan' as const, href: site.linkedin },
+              site.email && { t: 'Email', tone: 'cyan' as const, href: mailtoHref(site.email) },
+              site.whatsapp && { t: 'WhatsApp', tone: 'cyan' as const, href: whatsappHref(site.whatsapp) },
+            ].filter(Boolean) as { t: string; tone: 'cyan'; href: string }[]).flatMap((l, i) => (i ? [g('  ·  ', 'muted'), l] : [l])),
+          ],
+          ...(resumeRef.current && site.resume ? [[g('Resume: ', 'muted'), { t: '⬇ Download Resume', tone: 'cyan' as const, bold: true, href: site.resume }], [g('')]] : []),
           [g('This is a simulated terminal: type commands, explore, find surprises.', 'muted')],
           [g("Type 'help' to start, or open the ", 'green'), { t: 'Command Guide', tone: 'cyan', run: 'guide' }, g('.', 'green')],
         ],

@@ -44,11 +44,11 @@ export function ActivityBar({ orientation = 'vertical' }: { orientation?: 'verti
             className={cn(
               'relative flex items-center justify-center transition-colors',
               vertical ? 'h-12 w-12' : 'h-11 flex-1',
-              isActive ? 'text-white' : 'text-muted hover:text-white',
+              isActive ? 'text-strong' : 'text-muted hover:text-strong',
             )}
           >
             {isActive && (
-              <span className={cn('absolute bg-white', vertical ? 'left-0 top-0 h-full w-0.5' : 'bottom-0 left-0 h-0.5 w-full')} />
+              <span className={cn('absolute bg-strong', vertical ? 'left-0 top-0 h-full w-0.5' : 'bottom-0 left-0 h-0.5 w-full')} />
             )}
             <Icon size={24} aria-hidden />
           </button>

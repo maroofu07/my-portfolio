@@ -138,7 +138,7 @@ export function PortraitView({ size = 'default', className }: Props) {
   if (failed) {
     return (
       <figure role="img" aria-label="Placeholder terminal sketch" className="m-0">
-        <pre aria-hidden="true" className="m-0 font-mono text-[12px] leading-[14px] text-[#7CC68A]">{FALLBACK.join('\n')}</pre>
+        <pre aria-hidden="true" className="m-0 font-mono text-[12px] leading-[14px] text-syn-green">{FALLBACK.join('\n')}</pre>
         <figcaption className="mt-1 text-xs text-muted">portrait unavailable</figcaption>
       </figure>
     );

@@ -73,7 +73,7 @@ export const funCommands: CommandDef[] = [
             blank,
             [t('Success!', 'green', { bold: true })],
             blank,
-            ...text('A Java Backend Developer has been\nadded to your hiring consideration.'),
+            ...text('A new candidate has been\nadded to your hiring consideration.'),
             blank,
             [t('Next step: ', 'muted'), t('contact', 'cyan', { run: 'contact' })],
           ]),

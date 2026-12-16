@@ -24,7 +24,7 @@ export function CommandPalette() {
       { id: 'about', label: 'About', hint: 'about.md', run: open('about.md') },
       { id: 'profile', label: 'Profile (terminal portrait)', hint: 'profile.txt', run: open('profile.txt') },
       { id: 'projects', label: 'Projects', hint: 'Browse projects', run: sidebar('projects') },
-      { id: 'skills', label: 'Skills (Java backend)', hint: 'skills/java-backend.json', run: open('skills/java-backend.json') },
+      { id: 'skills', label: 'Skills (Linux & Systems)', hint: 'skills/linux-systems.json', run: open('skills/linux-systems.json') },
       { id: 'linux', label: 'Linux Commands', hint: 'linux/commands.md', run: open('linux/commands.md') },
       { id: 'linux-path', label: 'Linux Learning Path', hint: 'linux/linux-learning-path.md', run: open('linux/linux-learning-path.md') },
       { id: 'docker', label: 'Docker', hint: 'devops/docker.md', run: open('devops/docker.md') },
@@ -96,7 +96,7 @@ export function CommandPalette() {
             aria-label="Command palette"
             onKeyDown={onKeyDown}
             initial={{ opacity: 0, y: -8, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.12 }}
-            className="w-full max-w-xl overflow-hidden rounded-md border border-line bg-[#252526] shadow-2xl"
+            className="w-full max-w-xl overflow-hidden rounded-md border border-line bg-sidebar shadow-2xl"
           >
             <input
               ref={inputRef}
@@ -108,7 +108,7 @@ export function CommandPalette() {
               value={q}
               onChange={(e) => { setQ(e.target.value); setSel(0); }}
               placeholder="Type to search: about, docker, resume…"
-              className="w-full border-b border-line bg-[#3C3C3C] px-4 py-3 text-sm text-fg placeholder:text-muted focus:outline-none"
+              className="w-full border-b border-line bg-field px-4 py-3 text-sm text-fg placeholder:text-muted focus:outline-none"
             />
             <ul id={`${uid}-list`} ref={listRef} role="listbox" aria-label="Results" className="max-h-80 overflow-y-auto py-1">
               {results.map((r, i) => (
@@ -119,7 +119,7 @@ export function CommandPalette() {
                   aria-selected={i === sel}
                   onMouseMove={() => setSel(i)}
                   onClick={() => choose(r)}
-                  className={cn('flex cursor-pointer items-center justify-between gap-4 px-4 py-2 text-sm', i === sel ? 'bg-[#04395E] text-white' : 'text-fg')}
+                  className={cn('flex cursor-pointer items-center justify-between gap-4 px-4 py-2 text-sm', i === sel ? 'bg-rowsel text-strong' : 'text-fg')}
                 >
                   <span>{r.label}</span>
                   <span className="truncate font-mono text-xs text-muted">{r.hint}</span>
