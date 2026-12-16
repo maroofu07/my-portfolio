@@ -20,7 +20,7 @@ export function FileRow({ file, depth = 0 }: { file: FileDef; depth?: number }) 
       style={{ paddingLeft: 12 + depth * 14 + 18 }}
       className={cn(
         'flex h-[26px] w-full items-center gap-2 pr-2 text-left text-[13px] transition-colors',
-        selected ? 'bg-selected text-white' : 'text-fg hover:bg-hover',
+        selected ? 'bg-selected text-strong' : 'text-fg hover:bg-hover',
       )}
     >
       <FileIcon icon={file.icon} />
@@ -50,7 +50,7 @@ export function FileExplorer() {
                 className="flex h-[26px] w-full items-center gap-1.5 pl-3 pr-2 text-left text-[13px] text-fg hover:bg-hover"
               >
                 {expanded[item.name] ? <VscChevronDown size={14} aria-hidden /> : <VscChevronRight size={14} aria-hidden />}
-                {expanded[item.name] ? <VscFolderOpened className="text-[#DCB67A]" aria-hidden /> : <VscFolder className="text-[#DCB67A]" aria-hidden />}
+                {expanded[item.name] ? <VscFolderOpened className="text-folder" aria-hidden /> : <VscFolder className="text-folder" aria-hidden />}
                 <span>{item.name}/</span>
               </button>
               <AnimatePresence initial={false}>

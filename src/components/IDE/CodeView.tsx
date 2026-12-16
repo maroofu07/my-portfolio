@@ -41,7 +41,7 @@ export function CodeView({ code, lang, className, noLineNumbers, label }: Props)
         {lines.map((toks, i) => (
           <div key={i} className="flex">
             {!noLineNumbers && (
-              <span aria-hidden className="w-12 shrink-0 select-none pr-4 text-right text-[#6E7681]">{i + 1}</span>
+              <span aria-hidden className="w-12 shrink-0 select-none pr-4 text-right text-lineno">{i + 1}</span>
             )}
             <span data-line={i + 1} className="whitespace-pre pr-6">
               {toks.length ? toks.map((t, j) => <span key={j} className={t.cls}>{t.text}</span>) : ' '}

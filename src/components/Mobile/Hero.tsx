@@ -1,10 +1,11 @@
 import { VscArrowRight, VscMail } from 'react-icons/vsc';
 import { site } from '@/data/site';
+import { ResumeActions } from '../Contact/Actions';
 import { PortraitView } from '../Features/PortraitView';
 
-const ROLES = [site.role, ...site.roleSecondary.split('|').map((r) => r.trim())];
+const ROLES = [site.role, ...site.roleSecondary.split(/[|•]/).map((r) => r.trim())];
 
-export function Hero() {
+export function Hero({ resumeAvailable }: { resumeAvailable: boolean }) {
   return (
     <section id="home" aria-labelledby="home-title" className="scroll-mt-16 px-5 pb-12 pt-[calc(4.5rem+env(safe-area-inset-top))] md:pb-16 md:pt-[calc(6rem+env(safe-area-inset-top))] short:pt-[calc(3.5rem+env(safe-area-inset-top))]">
       <div className="mx-auto grid max-w-5xl grid-cols-1 gap-9 md:grid-cols-[1.1fr_0.9fr] md:items-center md:gap-12">
@@ -25,17 +26,18 @@ export function Hero() {
           </ul>
           <p className="rise mt-4 max-w-md text-[15px] leading-7 text-mist" style={{ '--d': '210ms' } as React.CSSProperties}>{site.tagline}</p>
           <div className="rise mt-6 flex flex-wrap gap-3" style={{ '--d': '280ms' } as React.CSSProperties}>
-            <a href="#projects" className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-syn-cyan px-5 text-[15px] font-semibold text-ink-950 transition-all duration-150 hover:brightness-110 active:scale-[0.98]">
+            <ResumeActions available={resumeAvailable} />
+            <a href="#projects" className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-ink-line2 px-5 text-[15px] font-medium text-snow transition-all duration-150 hover:border-mist/50 hover:bg-wash/5 active:scale-[0.98]">
               View projects <VscArrowRight aria-hidden />
             </a>
-            <a href="#contact" className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-ink-line2 px-5 text-[15px] font-medium text-snow transition-all duration-150 hover:border-mist/50 hover:bg-white/5 active:scale-[0.98]">
+            <a href="#contact" className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-ink-line2 px-5 text-[15px] font-medium text-snow transition-all duration-150 hover:border-mist/50 hover:bg-wash/5 active:scale-[0.98]">
               <VscMail aria-hidden /> Contact me
             </a>
           </div>
         </div>
 
         <div className="rise mx-auto w-full max-w-[420px] space-y-3 md:max-w-none" style={{ '--d': '350ms' } as React.CSSProperties}>
-          <div className="overflow-hidden rounded-2xl border border-ink-line bg-term">
+          <div data-theme="dark" className="overflow-hidden rounded-2xl border border-ink-line bg-term">
             <div className="flex min-h-11 items-center gap-1.5 px-3.5 font-mono text-[11px] text-dim">
               <span className="h-2.5 w-2.5 rounded-full bg-ink-line2" aria-hidden />
               <span className="h-2.5 w-2.5 rounded-full bg-ink-line2" aria-hidden />

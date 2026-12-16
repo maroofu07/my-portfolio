@@ -5,13 +5,13 @@ import type { IconKey } from '@/data/files';
 
 const MAP: Record<IconKey, { Icon: ComponentType<{ size?: number; className?: string; 'aria-hidden'?: boolean }>; color: string }> = {
   terminal: { Icon: VscTerminal, color: 'text-fg' },
-  markdown: { Icon: VscMarkdown, color: 'text-[#519ABA]' },
-  json: { Icon: VscJson, color: 'text-[#CBCB41]' },
-  java: { Icon: FaJava, color: 'text-[#E76F00]' },
+  markdown: { Icon: VscMarkdown, color: 'text-ic-md' },
+  json: { Icon: VscJson, color: 'text-ic-json' },
+  java: { Icon: FaJava, color: 'text-ic-java' },
   text: { Icon: VscFile, color: 'text-fg2' },
-  shell: { Icon: VscTerminalBash, color: 'text-[#89E051]' },
-  yaml: { Icon: VscFileCode, color: 'text-[#CB6BAA]' },
-  pdf: { Icon: VscFilePdf, color: 'text-[#E2574C]' },
+  shell: { Icon: VscTerminalBash, color: 'text-ic-sh' },
+  yaml: { Icon: VscFileCode, color: 'text-ic-yaml' },
+  pdf: { Icon: VscFilePdf, color: 'text-ic-pdf' },
 };
 
 export function FileIcon({ icon, size = 16 }: { icon: IconKey; size?: number }) {

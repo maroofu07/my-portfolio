@@ -24,7 +24,7 @@ export function MarkdownView({ source, banner, children }: Props) {
             type="button"
             aria-pressed={mode === m}
             onClick={() => setMode(m)}
-            className={cn('px-3 py-1 capitalize transition-colors', mode === m ? 'bg-selected text-white' : 'text-fg2 hover:bg-hover')}
+            className={cn('px-3 py-1 capitalize transition-colors', mode === m ? 'bg-selected text-strong' : 'text-fg2 hover:bg-hover')}
           >
             {m}
           </button>

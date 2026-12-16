@@ -38,7 +38,7 @@ export function ProjectViewer({ projectId }: { projectId: string }) {
       {p.architecture && (
         <>
           <H2>Architecture</H2>
-          <ExampleNotice>Illustrative layered architecture based on the listed stack, not a diagram of the exact codebase.</ExampleNotice>
+          {!p.architectureActual && <ExampleNotice>Illustrative layered architecture based on the listed stack, not a diagram of the exact codebase.</ExampleNotice>}
           <ol className="flex flex-col items-start gap-1" aria-label="Architecture layers">
             {p.architecture.map((layer, i) => (
               <li key={layer} className="flex flex-col items-start gap-1">
@@ -49,6 +49,20 @@ export function ProjectViewer({ projectId }: { projectId: string }) {
           </ol>
         </>
       )}
+
+      {p.responsibilities?.length ? (
+        <>
+          <H2>My responsibilities</H2>
+          <ul className="list-disc space-y-1.5 pl-6 marker:text-muted">{p.responsibilities.map((r) => <li key={r}>{r}</li>)}</ul>
+        </>
+      ) : null}
+
+      {p.decisions?.length ? (
+        <>
+          <H2>Technical decisions</H2>
+          <ul className="list-disc space-y-1.5 pl-6 marker:text-muted">{p.decisions.map((d) => <li key={d}>{d}</li>)}</ul>
+        </>
+      ) : null}
 
       <H2>Links</H2>
       {hasLinks ? (

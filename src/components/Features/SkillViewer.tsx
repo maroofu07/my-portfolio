@@ -24,7 +24,7 @@ export function SkillViewer({ groupId }: { groupId: string }) {
 
       <div role="group" aria-label="View mode" className="mb-5 inline-flex overflow-hidden rounded-sm border border-line text-xs">
         {([['explorer', 'Skills'], ['json', 'JSON']] as const).map(([m, label]) => (
-          <button key={m} type="button" aria-pressed={mode === m} onClick={() => setMode(m)} className={cn('px-3 py-1 transition-colors', mode === m ? 'bg-selected text-white' : 'text-fg2 hover:bg-hover')}>
+          <button key={m} type="button" aria-pressed={mode === m} onClick={() => setMode(m)} className={cn('px-3 py-1 transition-colors', mode === m ? 'bg-selected text-strong' : 'text-fg2 hover:bg-hover')}>
             {label}
           </button>
         ))}
@@ -55,7 +55,7 @@ export function SkillViewer({ groupId }: { groupId: string }) {
           </section>
         </>
       ) : (
-        <div className="rounded-sm border border-line bg-[#1A1A1A] py-3">
+        <div className="rounded-sm border border-line bg-codebg py-3">
           <CodeView code={skillGroupJson(group)} lang="json" label={`${group.id}.json`} />
         </div>
       )}

@@ -1,7 +1,7 @@
 # MAROOF.DEV — interactive IDE-style portfolio
 
 A VS Code-inspired developer workspace built with Next.js 15 (App Router), TypeScript, Tailwind CSS and Framer Motion.
-Visitors explore files in an explorer, open tabs, run a **simulated** terminal, browse projects and labs, use a Ctrl+K command palette, download the resume and send a message.
+Visitors explore files in an explorer, open tabs, run a **simulated** terminal, browse projects and labs, use a Ctrl+K command palette, download the resume (or preview it), switch between dark and light themes, and reach out by email or WhatsApp.
 
 ## Run
 
@@ -36,9 +36,12 @@ Everything visitors see lives in `src/data/`:
 
 The terminal is a pure simulation: `commandParser.ts` maps a fixed set of command names to static data. No shell, file system, network or environment access is involved.
 
-## Contact form
+## Contact, resume and theme
 
-Reuses the existing formsubmit.co integration (AJAX endpoint for the configured email). Override with `NEXT_PUBLIC_CONTACT_ENDPOINT` (see `.env.example`). No secrets are stored in the repo.
+- **Contact** has no form and no backend. "Email Me" is a `mailto:` link (address from `src/data/site.ts`) with the subject and message pre-filled; "WhatsApp" is the official `https://wa.me/<number>?text=...` link. The message texts and link builders live in `src/lib/contact.ts`.
+- **WhatsApp number:** set `NEXT_PUBLIC_WHATSAPP_NUMBER` (digits with country code, see `.env.example`) in `.env.local` / your hosting env. Until then the button is hidden in production and shown as a dashed placeholder in development.
+- **Resume:** `public/resume.pdf` (path in `site.resume`). "Download Resume" downloads it as `Maroof-Uddin-Resume.pdf`; "Preview" opens the PDF tab (desktop) or the PDF in a new tab (mobile).
+- **Theme:** dark by default, light on request. The choice is stored in `localStorage["maroofdev:theme"]` and applied by a tiny inline script before first paint (no flash). All colours are CSS variables defined in `src/app/globals.css`; the boot splash and the portrait frame stay dark in both themes by design.
 
 ## Resume
 
@@ -68,3 +71,12 @@ executed, no network requests are made, and it never touches the visitor's machi
 **Portrait.** There is one portrait everywhere (terminal boot and `portrait` command, `profile.txt`, mobile hero): a stylised 224x260 picture whose **eyes follow the cursor** (irises and catch-lights move independently inside the eyelids while the rest of the face stays fixed), **blink now and then** (every 3-6 s, sometimes twice) and **ease back to rest** when the pointer leaves the page. Touch drags aim the gaze too and release after a moment. Rendering is Canvas 2D (`src/lib/eyeEngine.ts`, `src/components/Features/PortraitView.tsx`), with no dependencies. It is idle when nothing moves, pauses off-screen and in hidden tabs, is static under `prefers-reduced-motion`, and shows a placeholder if canvas is unavailable. Nothing is fetched or decoded until the entry splash has finished.
 
 The art is generated from your local photo by `npm run portrait` (see `scripts/make-portrait.py`): the face **without irises** (`portrait.pixels.generated.ts`) plus eye geometry and iris / catch-light sprites (`portrait.eyes.generated.ts`). The photograph itself is never shipped.
+
+## Linux Lab
+
+`linux/linux-lab` (desktop explorer, Learning panel and command palette) and the "Linux Lab" section on mobile open a browser-side Linux practice environment.
+
+- Simulation only: `src/lib/linuxlab/` is pure TypeScript over an in-memory virtual filesystem. There is no backend, no shell and no real command execution.
+- About 30 commands (files, permissions, processes, disk and memory, network, services and logs, `echo`/`grep`, `sudo`, `explain`, `help`), pipes into `grep`, `>`/`>>`, wildcards, history (arrow keys), Ctrl+L, Learning mode, six optional challenges and a Reset button.
+- Unit tests for the engine need only Node (the code has no DOM or Node dependencies). Add new commands in `engine.ts`, document them in `explain.ts`.
+- Planned labs and extension points: `docs/ROADMAP.md`.

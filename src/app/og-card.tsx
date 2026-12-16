@@ -2,7 +2,7 @@ import { ImageResponse } from 'next/og';
 import { site } from '@/data/site';
 
 export const ogSize = { width: 1200, height: 630 };
-export const ogAlt = 'MAROOF.DEV: Maroof Uddin, Java Backend Developer & Aspiring DevOps Engineer';
+export const ogAlt = 'MAROOF.DEV: Maroof Uddin, Aspiring DevOps Engineer | Linux, Cloud, Automation';
 
 const CHIPS = ['Java', 'Spring Boot', 'MySQL', 'Linux'];
 

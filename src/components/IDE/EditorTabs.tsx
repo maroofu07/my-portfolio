@@ -30,7 +30,7 @@ export function EditorTabs() {
               ref={isActive ? activeRef : undefined}
               className={cn(
                 'group relative flex shrink-0 items-center border-r border-line text-[13px] transition-colors',
-                isActive ? 'bg-editor text-white' : 'bg-sidebar text-fg2 hover:bg-hover',
+                isActive ? 'bg-editor text-strong' : 'bg-sidebar text-fg2 hover:bg-hover',
               )}
             >
               {isActive && <span className="absolute inset-x-0 top-0 h-px bg-status" />}
@@ -49,7 +49,7 @@ export function EditorTabs() {
                 aria-label={`Close ${f.name}`}
                 onClick={() => closeTab(id)}
                 className={cn(
-                  'mr-1.5 flex h-6 w-6 items-center justify-center rounded hover:bg-white/10',
+                  'mr-1.5 flex h-6 w-6 items-center justify-center rounded hover:bg-wash/10',
                   isActive ? 'opacity-100' : 'opacity-0 focus-visible:opacity-100 group-hover:opacity-100 max-md:opacity-100',
                 )}
               >

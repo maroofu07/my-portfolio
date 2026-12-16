@@ -88,7 +88,7 @@ function Workbench() {
             <button
               type="button"
               onClick={() => setPanelOpen(true)}
-              className="flex h-7 shrink-0 items-center gap-2 border-t border-line bg-sidebar px-3 text-xs text-fg2 hover:text-white"
+              className="flex h-7 shrink-0 items-center gap-2 border-t border-line bg-sidebar px-3 text-xs text-fg2 hover:text-strong"
             >
               <VscTerminal aria-hidden /> Show terminal <kbd className="font-mono text-[10px] text-muted">Ctrl `</kbd>
             </button>
