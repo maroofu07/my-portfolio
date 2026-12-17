@@ -2,7 +2,124 @@
 @tailwind components;
 @tailwind utilities;
 
-:root { color-scheme: dark; }
+/* Colour themes. Dark is the default; [data-theme='light'] is set on <html> before first paint (see layout.tsx).
+   Nested [data-theme='dark'] scopes (boot splash, portrait frame) keep their dark look in either theme. */
+:root,
+[data-theme='dark'] {
+  color-scheme: dark;
+  --app: 30 30 30;
+  --sidebar: 37 37 38;
+  --editor: 30 30 30;
+  --term: 12 12 12;
+  --line: 56 56 56;
+  --activity: 51 51 51;
+  --titlebar: 50 50 51;
+  --status: 0 122 204;
+  --fg: 212 212 212;
+  --fg2: 160 160 160;
+  --muted: 133 133 133;
+  --hover: 42 45 46;
+  --selected: 55 55 61;
+  --strong: 255 255 255;
+  --wash: 255 255 255;
+  --field: 60 60 60;
+  --codebg: 26 26 26;
+  --rowsel: 4 57 94;
+  --searchbox: 40 40 41;
+  --gbg: 20 23 27;
+  --gfield: 27 31 36;
+  --gcard: 24 28 33;
+  --err: 244 135 113;
+  --onaccent: 11 13 16;
+  --folder: 220 182 122;
+  --lineno: 110 118 129;
+  --ic-md: 81 154 186;
+  --ic-json: 203 203 65;
+  --ic-java: 231 118 0;
+  --ic-sh: 137 224 81;
+  --ic-yaml: 203 107 170;
+  --ic-pdf: 226 87 76;
+  --ink-950: 11 13 16;
+  --ink-900: 15 18 22;
+  --ink-800: 21 26 32;
+  --ink-700: 28 34 42;
+  --ink-line: 38 45 54;
+  --ink-line2: 54 64 80;
+  --snow: 232 235 239;
+  --mist: 163 173 186;
+  --dim: 125 135 149;
+  --syn-green: 106 153 85;
+  --syn-blue: 156 220 254;
+  --syn-orange: 206 145 120;
+  --syn-yellow: 220 220 170;
+  --syn-purple: 197 134 192;
+  --syn-cyan: 78 201 176;
+  --syn-number: 181 206 168;
+  --syn-keyword: 86 156 214;
+  --sel-bg: 38 79 120;
+  --scroll: 66 66 66;
+  --scroll-hover: 79 79 79;
+}
+[data-theme='light'] {
+  color-scheme: light;
+  --app: 255 255 255;
+  --sidebar: 243 243 243;
+  --editor: 255 255 255;
+  --term: 248 248 248;
+  --line: 221 221 221;
+  --activity: 236 236 236;
+  --titlebar: 232 232 232;
+  --status: 0 122 204;
+  --fg: 51 51 51;
+  --fg2: 85 85 85;
+  --muted: 110 110 110;
+  --hover: 232 232 232;
+  --selected: 220 224 236;
+  --strong: 17 17 17;
+  --wash: 0 0 0;
+  --field: 255 255 255;
+  --codebg: 246 246 246;
+  --rowsel: 204 224 245;
+  --searchbox: 255 255 255;
+  --gbg: 250 250 250;
+  --gfield: 255 255 255;
+  --gcard: 255 255 255;
+  --err: 192 40 40;
+  --onaccent: 255 255 255;
+  --folder: 160 115 30;
+  --lineno: 140 140 140;
+  --ic-md: 38 110 150;
+  --ic-json: 140 125 0;
+  --ic-java: 190 90 0;
+  --ic-sh: 50 130 30;
+  --ic-yaml: 170 60 130;
+  --ic-pdf: 200 50 40;
+  --ink-950: 243 245 248;
+  --ink-900: 255 255 255;
+  --ink-800: 255 255 255;
+  --ink-700: 238 241 245;
+  --ink-line: 220 225 232;
+  --ink-line2: 190 198 210;
+  --snow: 20 24 29;
+  --mist: 74 85 99;
+  --dim: 100 111 125;
+  --syn-green: 0 128 0;
+  --syn-blue: 0 112 193;
+  --syn-orange: 163 21 21;
+  --syn-yellow: 121 94 38;
+  --syn-purple: 175 0 219;
+  --syn-cyan: 38 127 153;
+  --syn-number: 9 134 88;
+  --syn-keyword: 4 81 165;
+  --sel-bg: 173 214 255;
+  --scroll: 193 193 193;
+  --scroll-hover: 160 160 160;
+}
+/* Smooth, intentional switch: only while the toggle is animating, and never with reduced motion. */
+html.theme-anim, html.theme-anim *, html.theme-anim *::before, html.theme-anim *::after {
+  transition: background-color 0.28s ease, color 0.28s ease, border-color 0.28s ease, fill 0.28s ease, stroke 0.28s ease !important;
+}
+@media (prefers-reduced-motion: reduce) { html.theme-anim, html.theme-anim *, html.theme-anim *::before, html.theme-anim *::after { transition: none !important; } }
 
 /* Small screens use the mobile site, which scrolls the page; the IDE workspace (>= 1024px) owns its own scrolling. */
 html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
@@ -15,33 +132,33 @@ body {
 }
 
 /* VS Code-like scrollbars */
-* { scrollbar-width: thin; scrollbar-color: #424242 transparent; }
+* { scrollbar-width: thin; scrollbar-color: rgb(var(--scroll)) transparent; }
 *::-webkit-scrollbar { width: 10px; height: 10px; }
-*::-webkit-scrollbar-thumb { background: #424242; border: 2px solid transparent; background-clip: content-box; }
-*::-webkit-scrollbar-thumb:hover { background: #4f4f4f; background-clip: content-box; border: 2px solid transparent; }
+*::-webkit-scrollbar-thumb { background: rgb(var(--scroll)); border: 2px solid transparent; background-clip: content-box; }
+*::-webkit-scrollbar-thumb:hover { background: rgb(var(--scroll-hover)); background-clip: content-box; border: 2px solid transparent; }
 *::-webkit-scrollbar-corner { background: transparent; }
 
-::selection { background: #264F78; }
+::selection { background: rgb(var(--sel-bg)); }
 
 :focus-visible { outline: 1px solid #007ACC; outline-offset: -1px; }
 /* Mobile site: a clearer ring that sits outside the element. */
-.lg\:hidden :focus-visible { outline: 2px solid #4EC9B0; outline-offset: 2px; }
+.lg\:hidden :focus-visible { outline: 2px solid rgb(var(--syn-cyan)); outline-offset: 2px; }
 
 /* Smooth, restrained state changes everywhere (utility classes still win). */
 @layer base {
   a, button, summary, [role='radio'] { transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease; }
 }
 
-.tok-comment { color: #6A9955; font-style: italic; }
-.tok-string { color: #CE9178; }
-.tok-keyword { color: #C586C0; }
-.tok-type { color: #4EC9B0; }
-.tok-func { color: #DCDCAA; }
-.tok-prop { color: #9CDCFE; }
-.tok-number { color: #B5CEA8; }
-.tok-ann { color: #DCDCAA; }
-.tok-punct { color: #D4D4D4; }
-.tok-heading { color: #569CD6; font-weight: 600; }
+.tok-comment { color: rgb(var(--syn-green)); font-style: italic; }
+.tok-string { color: rgb(var(--syn-orange)); }
+.tok-keyword { color: rgb(var(--syn-purple)); }
+.tok-type { color: rgb(var(--syn-cyan)); }
+.tok-func { color: rgb(var(--syn-yellow)); }
+.tok-prop { color: rgb(var(--syn-blue)); }
+.tok-number { color: rgb(var(--syn-number)); }
+.tok-ann { color: rgb(var(--syn-yellow)); }
+.tok-punct { color: rgb(var(--fg)); }
+.tok-heading { color: rgb(var(--syn-keyword)); font-weight: 600; }
 
 /* Terminal portrait: revealed top-to-bottom in bands, like a renderer drawing it; cross-fades between styles. */
 @keyframes portrait-reveal { from { clip-path: inset(0 0 100% 0); filter: brightness(1.5); } to { clip-path: inset(0 0 0 0); filter: none; } }
@@ -78,15 +195,14 @@ details[open] > summary .chev { transform: rotate(180deg); }
 }
 
 /* ---- Entry splash ---- */
-.boot-bg {
-  background:
-    radial-gradient(ellipse at 50% 42%, rgba(79, 140, 255, 0.07), transparent 60%),
-    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.022) 0 1px, transparent 1px 3px);
-}
+.boot-bg { background: radial-gradient(ellipse at 50% 45%, rgba(79, 140, 255, 0.05), transparent 62%); }
+.boot-rise { animation: boot-rise 0.55s cubic-bezier(0.22, 1, 0.36, 1) both; }
+@keyframes boot-rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.boot-rail { transform-origin: left; animation: boot-rail 1.5s cubic-bezier(0.45, 0.05, 0.25, 1) 0.3s both; }
+@keyframes boot-rail { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 .boot-caret { animation: boot-blink 1.05s steps(1) infinite; }
 @keyframes boot-blink { 50% { opacity: 0; } }
-.boot-line { animation: term-pop 0.28s ease-out both; }
 /* If scripts never run (or fail), the overlay still gets out of the way. */
 .boot-splash { animation: boot-failsafe 0.01s 9s forwards; }
 @keyframes boot-failsafe { to { opacity: 0; visibility: hidden; pointer-events: none; } }
-@media (prefers-reduced-motion: reduce) { .boot-caret, .boot-line { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .boot-caret, .boot-rise, .boot-rail { animation: none; } }

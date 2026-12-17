@@ -46,7 +46,7 @@ export function LinuxCommands() {
               role="tab"
               aria-selected={i === idx}
               onClick={() => setIdx(i)}
-              className={cn('shrink-0 rounded-sm border px-3 py-1.5 text-left font-mono text-[13px] transition-colors', i === idx ? 'border-status bg-selected text-white' : 'border-line text-fg2 hover:bg-hover')}
+              className={cn('shrink-0 rounded-sm border px-3 py-1.5 text-left font-mono text-[13px] transition-colors', i === idx ? 'border-status bg-selected text-strong' : 'border-line text-fg2 hover:bg-hover')}
             >
               <span className="text-syn-green">$</span> {x.cmd}
             </button>

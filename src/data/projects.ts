@@ -17,8 +17,14 @@ export interface Project {
   /** Heading for the features list. */
   featuresLabel?: string;
   features: string[];
-  /** Layers are drawn top to bottom. Always labelled "illustrative" in the UI. */
+  /** Layers are drawn top to bottom. Labelled "illustrative" in the UI unless `architectureActual` is set. */
   architecture?: string[];
+  /** Set only when the layers describe the real code (e.g. this portfolio's own features). */
+  architectureActual?: boolean;
+  /** What I personally implemented. Left out until confirmed; never guessed. */
+  responsibilities?: string[];
+  /** Notable technical decisions, only where they are visible in the code. */
+  decisions?: string[];
   links: {
     repo?: string;
     demo?: string;
@@ -30,6 +36,30 @@ export interface Project {
 }
 
 export const projects: Project[] = [
+  {
+    id: 'linux-lab',
+    fileName: 'linux-lab.md',
+    name: 'Linux Lab: Simulated Linux Environment',
+    category: 'Personal project',
+    overview: 'A browser-based Linux practice environment built into this portfolio. Visitors type commands and get realistic output from a simulated machine, with plain-language explanations and a few small challenges.',
+    problem: 'Learning Linux needs somewhere safe to make mistakes. A simulator lets anyone try files, permissions, processes and services without installing anything or risking a real system.',
+    stack: ['TypeScript', 'React', 'Next.js', 'Tailwind CSS'],
+    features: [
+      'In-memory virtual filesystem with ownership and permission checks',
+      'Around 30 simulated commands, including ls, chmod, ps, systemctl, journalctl and grep',
+      'Pipes into grep, > and >> redirection, wildcards and sudo',
+      'Learning mode that explains each command and its flags',
+      'Six optional challenges with instant feedback, and a reset button',
+    ],
+    architecture: ['Input line', 'Parser (quotes, pipes, redirects, wildcards)', 'Command engine (pure TypeScript functions)', 'In-memory filesystem, processes and services', 'Terminal output'],
+    architectureActual: true,
+    decisions: [
+      'The engine is made of pure functions over an in-memory state. It has no network, file or process access, so nothing a visitor types can run on a server or on their machine.',
+      'State is deterministic (fixed clock, hosts and process list), so output stays consistent and can be tested.',
+      'Commands the lab does not simulate explain that they are real Linux commands outside the lab, instead of failing silently.',
+    ],
+    links: { repo: 'https://github.com/maroofu07/my-portfolio' },
+  },
   {
     id: 'school-duty-management',
     fileName: 'school-duty-management.java',

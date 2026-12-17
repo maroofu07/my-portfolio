@@ -41,19 +41,29 @@ export function Projects() {
                       <li key={f} className="flex gap-2.5"><span className="mt-2.5 h-1 w-1 shrink-0 rounded-full bg-dim" aria-hidden />{f}</li>
                     ))}
                   </ul>
+                  {p.decisions?.length ? (
+                    <>
+                      <p className="mt-3 text-[13px] font-semibold text-snow">Technical decisions</p>
+                      <ul className="mt-1 space-y-1">
+                        {p.decisions.map((d) => (
+                          <li key={d} className="flex gap-2.5"><span className="mt-2.5 h-1 w-1 shrink-0 rounded-full bg-dim" aria-hidden />{d}</li>
+                        ))}
+                      </ul>
+                    </>
+                  ) : null}
                 </div>
               </details>
 
               <div className="mt-auto pt-3">
                 {p.links.repo ? (
-                  <a href={p.links.repo} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-ink-line2 px-4 text-[14px] font-medium text-snow transition-colors hover:border-mist/50 hover:bg-white/5 active:bg-white/10">
+                  <a href={p.links.repo} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-ink-line2 px-4 text-[14px] font-medium text-snow transition-colors hover:border-mist/50 hover:bg-wash/5 active:bg-wash/10">
                     <VscGithub aria-hidden /> Source code
                   </a>
                 ) : p.links.repoNote ? (
                   <p className="text-[13px] italic text-dim">{p.links.repoNote}</p>
                 ) : null}
                 {p.links.demo && (
-                  <a href={p.links.demo} target="_blank" rel="noopener noreferrer" className="ml-2 inline-flex min-h-11 items-center rounded-lg border border-ink-line2 px-4 text-[14px] font-medium text-snow hover:bg-white/5">
+                  <a href={p.links.demo} target="_blank" rel="noopener noreferrer" className="ml-2 inline-flex min-h-11 items-center rounded-lg border border-ink-line2 px-4 text-[14px] font-medium text-snow hover:bg-wash/5">
                     Live demo
                   </a>
                 )}

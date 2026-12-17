@@ -10,7 +10,7 @@ const TONE: Record<Tone, string> = {
   purple: 'text-syn-purple',
   cyan: 'text-syn-cyan',
   muted: 'text-muted',
-  red: 'text-[#F48771]',
+  red: 'text-err',
 };
 
 export function Prompt({ cwd = '' }: { cwd?: string }) {
@@ -74,7 +74,7 @@ export function TerminalOutput({ entries, onRun, compact = false }: { entries: E
           compact ? (
             <div key={e.id} className="my-1 text-muted">[ portrait rendered in the Terminal tab ]</div>
           ) : (
-            <div key={e.id} className="my-3 block w-full max-w-[500px] rounded-xl border border-white/10 bg-black/40 p-2.5 shadow-[0_10px_30px_-10px_rgba(0,0,0,0.8)] 2xl:max-w-[560px]">
+            <div key={e.id} className="my-3 block w-full max-w-[500px] rounded-xl border border-line bg-term p-2.5 shadow-[0_10px_30px_-10px_rgba(0,0,0,0.35)] 2xl:max-w-[560px]">
               <PortraitView size="default" />
             </div>
           )

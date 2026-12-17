@@ -10,6 +10,7 @@ export type FileKind =
   | 'skills'
   | 'project'
   | 'linux-commands'
+  | 'linux-lab'
   | 'docker-lab'
   | 'aws-lab'
   | 'cicd-lab'
@@ -73,6 +74,7 @@ export const files: FileDef[] = [
   { id: 'education.md', name: 'education.md', kind: 'education', icon: 'markdown', language: 'Markdown', searchText: 'education RKDF University Bhopal' },
   ...projectFiles,
   ...skillFiles,
+  { id: 'linux/linux-lab', name: 'linux-lab', folder: 'linux', kind: 'linux-lab', icon: 'terminal', language: 'Simulated Linux', searchText: 'linux lab simulator terminal practice commands virtual filesystem chmod ls mkdir systemctl challenges learning mode' },
   { ...note('linux', 'commands.md', '', 'linux commands playground pwd ls cd grep find chmod ps df free ping curl systemctl tar', 'learning'), kind: 'linux-commands' },
   note('linux', 'permissions.md', 'linux-permissions', 'permissions chmod chown chgrp sudo users groups rwx numeric symbolic'),
   note('linux', 'networking.md', 'linux-networking', 'networking ip ping curl wget ss netstat dns ports ssh troubleshooting'),

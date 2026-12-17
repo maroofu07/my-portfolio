@@ -69,7 +69,7 @@ export function TerminalPanel({ session, variant, onClose, autoFocus }: Props) {
         </span>
         <div className="flex items-center gap-1">
           {booting && (
-            <button type="button" onClick={skipIntro} className="mr-1 rounded border border-line px-2 py-0.5 text-[11px] normal-case tracking-normal text-fg2 hover:bg-white/10 hover:text-fg">
+            <button type="button" onClick={skipIntro} className="mr-1 rounded border border-line px-2 py-0.5 text-[11px] normal-case tracking-normal text-fg2 hover:bg-wash/10 hover:text-fg">
               Skip intro <kbd className="ml-1 font-mono text-[10px] text-muted">Esc</kbd>
             </button>
           )}
@@ -78,18 +78,18 @@ export function TerminalPanel({ session, variant, onClose, autoFocus }: Props) {
             onClick={() => setGuideOpen(!guideOpen)}
             aria-expanded={guideOpen}
             title="Command Guide (Ctrl+/)"
-            className="flex items-center gap-1 rounded px-2 py-1 normal-case tracking-normal hover:bg-white/10 hover:text-fg min-h-10 lg:min-h-0"
+            className="flex items-center gap-1 rounded px-2 py-1 normal-case tracking-normal hover:bg-wash/10 hover:text-fg min-h-10 lg:min-h-0"
           >
             <VscQuestion size={14} aria-hidden /> Commands
           </button>
-          <button type="button" onClick={restart} title="Restart terminal" aria-label="Restart terminal" className="flex h-10 w-10 items-center justify-center rounded hover:bg-white/10 hover:text-fg lg:h-auto lg:w-auto lg:p-1.5">
+          <button type="button" onClick={restart} title="Restart terminal" aria-label="Restart terminal" className="flex h-10 w-10 items-center justify-center rounded hover:bg-wash/10 hover:text-fg lg:h-auto lg:w-auto lg:p-1.5">
             <VscDebugRestart key={restartCount} size={15} className={restartCount ? 'spin-once' : ''} />
           </button>
-          <button type="button" onClick={clear} title="Clear terminal" aria-label="Clear terminal" className="flex h-10 w-10 items-center justify-center rounded hover:bg-white/10 hover:text-fg lg:h-auto lg:w-auto lg:p-1.5">
+          <button type="button" onClick={clear} title="Clear terminal" aria-label="Clear terminal" className="flex h-10 w-10 items-center justify-center rounded hover:bg-wash/10 hover:text-fg lg:h-auto lg:w-auto lg:p-1.5">
             <VscClearAll size={15} />
           </button>
           {onClose && (
-            <button type="button" onClick={onClose} title="Close panel" aria-label="Close terminal panel" className="rounded p-1.5 hover:bg-white/10 hover:text-fg">
+            <button type="button" onClick={onClose} title="Close panel" aria-label="Close terminal panel" className="rounded p-1.5 hover:bg-wash/10 hover:text-fg">
               <VscClose size={15} />
             </button>
           )}

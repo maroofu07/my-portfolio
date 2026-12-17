@@ -20,7 +20,7 @@ export function ProfileView() {
       </p>
       <div className="flex flex-col gap-6 lg:flex-row lg:items-start">
         <div className="w-full max-w-[460px] shrink-0">
-          <div className="rounded-sm bg-term p-4"><PortraitView /></div>
+          <div className="rounded-sm border border-line bg-term p-4"><PortraitView /></div>
         </div>
         <dl className="min-w-0 space-y-1.5 font-mono text-[13px]">
           {rows.map(([k, v]) => (
@@ -29,7 +29,7 @@ export function ProfileView() {
               <dd className="min-w-0 text-fg">{v}</dd>
             </div>
           ))}
-          <p className="pt-4 text-xs text-muted"># A stylised portrait generated locally (scripts/make-portrait.py); the photograph itself is never served. Move your cursor: the eyes follow it.</p>
+          <p className="pt-4 text-xs text-muted"># Each particle is one pixel of a small portrait generated locally (scripts/make-portrait.py); the photograph itself is never served. Move your cursor over it: the particles part, the eyes follow.</p>
         </dl>
       </div>
     </div>

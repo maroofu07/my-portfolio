@@ -22,7 +22,7 @@ export function CICDLab() {
       </ol>
 
       <h2 className="mb-2 mt-8 font-mono text-xs font-semibold uppercase tracking-wider text-syn-purple">Sample GitHub Actions workflow</h2>
-      <div className="rounded-sm border border-line bg-[#1A1A1A] py-3"><CodeView code={workflowExample} lang="yaml" label="Sample GitHub Actions workflow" /></div>
+      <div className="rounded-sm border border-line bg-codebg py-3"><CodeView code={workflowExample} lang="yaml" label="Sample GitHub Actions workflow" /></div>
     </div>
   );
 }

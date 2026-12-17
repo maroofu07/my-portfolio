@@ -22,14 +22,14 @@ export interface SkillGroup {
 
 export const LEVEL_LABEL: Record<SkillLevel, string> = {
   'hands-on': 'Hands-on',
-  intermediate: 'Intermediate',
-  learning: 'Learning',
-  exploring: 'Exploring',
+  intermediate: 'Working knowledge',
+  learning: 'Currently learning',
+  exploring: 'Currently exploring',
 };
 
 export const BADGE: Record<SkillLevel, { text: string; className: string }> = {
   'hands-on': { text: 'HANDS-ON', className: 'text-syn-cyan border-syn-cyan/50 bg-syn-cyan/10' },
-  intermediate: { text: 'INTERMEDIATE', className: 'text-syn-blue border-syn-blue/50 bg-syn-blue/10' },
+  intermediate: { text: 'WORKING KNOWLEDGE', className: 'text-syn-blue border-syn-blue/50 bg-syn-blue/10' },
   learning: { text: 'LEARNING', className: 'text-syn-orange border-syn-orange/50 bg-syn-orange/10' },
   exploring: { text: 'EXPLORING', className: 'text-syn-purple border-syn-purple/50 bg-syn-purple/10' },
 };
@@ -40,7 +40,7 @@ const it = (level: SkillLevel, ...names: string[]): SkillItem[] => names.map((na
  * Levels are a first-pass self-assessment. Adjust them here; every view (explorer, terminal, JSON) updates.
  * Rule of thumb: if unsure, use 'exploring' or 'learning', not 'hands-on'.
  */
-export const skillGroups: SkillGroup[] = [
+const baseGroups: SkillGroup[] = [
   {
     id: 'java-backend',
     title: 'Java Backend Development',
@@ -159,6 +159,63 @@ export const skillGroups: SkillGroup[] = [
     ],
     examples: ['This portfolio is built with Next.js, TypeScript, Tailwind CSS and Framer Motion.'],
   },
+];
+
+const base = (id: string) => {
+  const g = baseGroups.find((x) => x.id === id);
+  if (!g) throw new Error(`skills: unknown base group ${id}`);
+  return g;
+};
+
+/** The three honest buckets shown to visitors. 'learning' and 'exploring' are both "currently learning". */
+export type SkillBucket = 'hands-on' | 'working' | 'learning';
+export const BUCKET_LABEL: Record<SkillBucket, string> = { 'hands-on': 'Hands-on experience', working: 'Working knowledge', learning: 'Currently learning' };
+export const bucketOf = (l: SkillLevel): SkillBucket => (l === 'hands-on' ? 'hands-on' : l === 'intermediate' ? 'working' : 'learning');
+
+/*
+ * Positioning: DevOps-first. Linux, containers, cloud and automation lead; Java backend development is the
+ * supporting background and appears under "Development". Levels are the ones stated by the owner:
+ * Linux intermediate and practicing, Docker hands-on, Git/GitHub hands-on, Java/Spring Boot hands-on,
+ * Bash learning, GitHub Actions learning, AWS learning, Kubernetes learning/exploring.
+ */
+export const skillGroups: SkillGroup[] = [
+  { ...base('linux'), id: 'linux-systems', title: 'Linux & Systems', summary: 'Linux fundamentals I practise regularly: filesystems and permissions, processes and services, the shell and basic troubleshooting. Practice and study, not professional server administration.', examples: [...base('linux').examples, 'Practice commands safely in the Linux Lab (linux/linux-lab), a simulated environment in the browser.'] },
+  { ...base('docker'), id: 'containerization', title: 'Containerization', summary: 'Hands-on exposure to containerizing backend applications: images, containers, volumes, networks and Docker Compose.' },
+  {
+    id: 'cloud',
+    title: 'Cloud',
+    summary: 'AWS is something I am learning. These are concepts I am studying, not services I have operated in production.',
+    categories: [
+      { title: 'AWS fundamentals', items: it('learning', 'AWS cloud fundamentals', 'EC2 (virtual servers)', 'IAM (users, roles, policies)', 'VPC (networks, subnets)', 'S3 (object storage)', 'CloudWatch (monitoring and logs)', 'Security groups') },
+    ],
+    examples: ['Study notes and an illustrative architecture are in devops/aws-learning.md. No production AWS ownership is claimed.'],
+  },
+  {
+    id: 'automation-cicd',
+    title: 'Automation & CI/CD',
+    summary: 'Version control is everyday tooling; Bash and GitHub Actions are things I am learning and practising.',
+    categories: [
+      { title: 'Version control', items: it('hands-on', 'Git', 'GitHub') },
+      { title: 'Shell automation', items: it('learning', 'Bash fundamentals and shell variables', 'Simple Bash scripts', 'Pipes and redirection') },
+      { title: 'CI/CD', items: [...it('learning', 'CI/CD fundamentals', 'Build and test automation concepts'), ...it('exploring', 'GitHub Actions workflows (YAML)')] },
+    ],
+    examples: ['A practice Bash script that counts errors in log files and archives them (linux/bash-scripting.sh).', 'An illustrative GitHub Actions workflow for a Maven project (devops/github-actions.yml). It is an example, not a pipeline I operate.'],
+  },
+  {
+    id: 'orchestration',
+    title: 'Orchestration',
+    summary: 'Kubernetes is something I am learning and exploring. I have not run it in production.',
+    categories: [{ title: 'Kubernetes fundamentals', items: [...it('learning', 'Container orchestration concepts', 'Pods and Deployments', 'Services'), ...it('exploring', 'Namespaces', 'YAML manifests')] }],
+    examples: ['Study notes with an illustrative manifest are in devops/kubernetes.md.'],
+  },
+  {
+    id: 'development',
+    title: 'Development',
+    summary: 'My background: building backend applications with Java, Spring Boot and MySQL. It supports my DevOps direction by showing what gets built, deployed and operated.',
+    categories: [...base('java-backend').categories, ...base('spring-boot').categories, ...base('mysql').categories],
+    examples: [...base('java-backend').examples, ...base('spring-boot').examples, ...base('mysql').examples],
+  },
+  { ...base('web-technologies'), title: 'Web (supporting)' },
 ];
 
 export const getSkillGroup = (id: string) => skillGroups.find((g) => g.id === id);

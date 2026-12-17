@@ -1,37 +1,48 @@
+/**
+ * Every colour is a CSS variable (channels, so opacity utilities like bg-wash/5 keep working).
+ * The dark and light values live in src/app/globals.css.
+ */
+const v = (name) => `rgb(var(--${name}) / <alpha-value>)`;
+
 /** @type {import('tailwindcss').Config} */
 module.exports = {
   content: ['./src/**/*.{js,ts,jsx,tsx,mdx}'],
   theme: {
     extend: {
       colors: {
-        app: '#1E1E1E',
-        sidebar: '#252526',
-        editor: '#1E1E1E',
-        term: '#0C0C0C',
-        line: '#383838',
-        activity: '#333333',
-        titlebar: '#323233',
-        status: '#007ACC',
-        fg: '#D4D4D4',
-        fg2: '#A0A0A0',
-        muted: '#858585',
-        hover: '#2A2D2E',
-        selected: '#37373D',
+        app: v('app'),
+        sidebar: v('sidebar'),
+        editor: v('editor'),
+        term: v('term'),
+        line: v('line'),
+        activity: v('activity'),
+        titlebar: v('titlebar'),
+        status: v('status'),
+        fg: v('fg'),
+        fg2: v('fg2'),
+        muted: v('muted'),
+        hover: v('hover'),
+        selected: v('selected'),
+        strong: v('strong'),
+        wash: v('wash'),
+        field: v('field'),
+        codebg: v('codebg'),
+        rowsel: v('rowsel'),
+        searchbox: v('searchbox'),
+        gbg: v('gbg'),
+        gfield: v('gfield'),
+        gcard: v('gcard'),
+        err: v('err'),
+        onaccent: v('onaccent'),
+        folder: v('folder'),
+        lineno: v('lineno'),
+        snow: v('snow'),
+        mist: v('mist'),
+        dim: v('dim'),
+        ic: { md: v('ic-md'), json: v('ic-json'), java: v('ic-java'), sh: v('ic-sh'), yaml: v('ic-yaml'), pdf: v('ic-pdf') },
         /* Mobile portfolio palette: a calmer, deeper take on the workspace colours. */
-        ink: { 950: '#0B0D10', 900: '#0F1216', 800: '#151A20', 700: '#1C222A', line: '#262D36', line2: '#364050' },
-        snow: '#E8EBEF',
-        mist: '#A3ADBA',
-        dim: '#7D8795',
-        syn: {
-          green: '#6A9955',
-          blue: '#9CDCFE',
-          orange: '#CE9178',
-          yellow: '#DCDCAA',
-          purple: '#C586C0',
-          cyan: '#4EC9B0',
-          number: '#B5CEA8',
-          keyword: '#569CD6',
-        },
+        ink: { 950: v('ink-950'), 900: v('ink-900'), 800: v('ink-800'), 700: v('ink-700'), line: v('ink-line'), line2: v('ink-line2') },
+        syn: { green: v('syn-green'), blue: v('syn-blue'), orange: v('syn-orange'), yellow: v('syn-yellow'), purple: v('syn-purple'), cyan: v('syn-cyan'), number: v('syn-number'), keyword: v('syn-keyword') },
       },
       fontFamily: {
         sans: ['"Inter Variable"', 'Inter', 'system-ui', 'sans-serif'],

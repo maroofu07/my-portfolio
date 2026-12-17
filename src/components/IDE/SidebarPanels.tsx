@@ -29,7 +29,7 @@ export function SearchPanel() {
           onChange={(e) => setQ(e.target.value)}
           placeholder="Search files and content"
           aria-label="Search files and content"
-          className="w-full rounded-sm border border-line bg-[#3C3C3C] px-2 py-1.5 text-[13px] text-fg placeholder:text-muted focus:border-status focus:outline-none"
+          className="w-full rounded-sm border border-line bg-field px-2 py-1.5 text-[13px] text-fg placeholder:text-muted focus:border-status focus:outline-none"
         />
       </div>
       <ul className="min-h-0 flex-1 overflow-y-auto">

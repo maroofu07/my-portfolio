@@ -5,13 +5,15 @@ import { useEffect, useRef, useState } from 'react';
 import { FaInstagram, FaLinkedin } from 'react-icons/fa';
 import { VscClose, VscFilePdf, VscGithub, VscMail, VscMenu } from 'react-icons/vsc';
 import { site } from '@/data/site';
+import { mailtoHref } from '@/lib/contact';
+import { ThemeToggle } from '../Theme/ThemeToggle';
 import { cn } from '@/lib/utils';
 import { SECTIONS } from './sections';
 import { useActiveSection } from './useActiveSection';
 
 function Logo() {
   return (
-    <span className="flex items-center gap-2 font-mono text-[14px] font-bold tracking-tight text-white">
+    <span className="flex items-center gap-2 font-mono text-[14px] font-bold tracking-tight text-strong">
       <svg width="22" height="22" viewBox="0 0 18 18" aria-hidden>
         <rect width="18" height="18" rx="4" fill="#007ACC" />
         <path d="M5 13V5l4 5 4-5v8" stroke="#fff" strokeWidth="1.6" fill="none" strokeLinejoin="round" strokeLinecap="round" />
@@ -52,7 +54,7 @@ export function MobileHeader({ resumeAvailable }: { resumeAvailable: boolean }) 
   }, [open]);
 
   const social = [
-    site.email && { label: 'Email', href: `mailto:${site.email}`, Icon: VscMail },
+    site.email && { label: 'Email', href: mailtoHref(site.email), Icon: VscMail },
     site.github && { label: 'GitHub', href: site.github, Icon: VscGithub },
     site.linkedin && { label: 'LinkedIn', href: site.linkedin, Icon: FaLinkedin },
     site.instagram && { label: 'Instagram', href: site.instagram, Icon: FaInstagram },
@@ -69,6 +71,8 @@ export function MobileHeader({ resumeAvailable }: { resumeAvailable: boolean }) 
         <a href="#home" aria-label={`${site.brand}: back to top`} className="flex h-11 items-center rounded-md outline-offset-4">
           <Logo />
         </a>
+        <div className="flex items-center">
+        <ThemeToggle large className="text-mist" />
         <button
           ref={button}
           type="button"
@@ -76,10 +80,11 @@ export function MobileHeader({ resumeAvailable }: { resumeAvailable: boolean }) 
           aria-expanded={open}
           aria-controls="mobile-menu"
           onClick={() => setOpen((v) => !v)}
-          className="flex h-11 w-11 items-center justify-center rounded-lg text-mist transition-colors hover:bg-white/5 hover:text-white active:bg-white/10"
+          className="flex h-11 w-11 items-center justify-center rounded-lg text-mist transition-colors hover:bg-wash/5 hover:text-strong active:bg-wash/10"
         >
           {open ? <VscClose size={22} /> : <VscMenu size={22} />}
         </button>
+        </div>
       </div>
 
       <AnimatePresence>
@@ -112,7 +117,7 @@ export function MobileHeader({ resumeAvailable }: { resumeAvailable: boolean }) 
                       href={`#${s.id}`}
                       onClick={() => setOpen(false)}
                       aria-current={('navKey' in s ? s.navKey : s.id) === active ? 'true' : undefined}
-                      className="flex min-h-12 items-center justify-between rounded-lg px-3 text-[17px] text-snow transition-colors hover:bg-white/5 active:bg-white/10 aria-[current=true]:text-syn-cyan"
+                      className="flex min-h-12 items-center justify-between rounded-lg px-3 text-[17px] text-snow transition-colors hover:bg-wash/5 active:bg-wash/10 aria-[current=true]:text-syn-cyan"
                     >
                       {s.id === 'about' ? 'About & Experience' : s.label}
                     </a>
@@ -126,7 +131,7 @@ export function MobileHeader({ resumeAvailable }: { resumeAvailable: boolean }) 
                     href={href}
                     aria-label={label}
                     {...(href.startsWith('http') ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-                    className="flex h-11 w-11 items-center justify-center rounded-lg border border-ink-line text-mist transition-colors hover:border-ink-line2 hover:text-white"
+                    className="flex h-11 w-11 items-center justify-center rounded-lg border border-ink-line text-mist transition-colors hover:border-ink-line2 hover:text-strong"
                   >
                     <Icon size={18} aria-hidden />
                   </a>
@@ -134,11 +139,10 @@ export function MobileHeader({ resumeAvailable }: { resumeAvailable: boolean }) 
                 {resumeAvailable && site.resume && (
                   <a
                     href={site.resume}
-                    target="_blank"
-                    rel="noopener noreferrer"
+                    download="Maroof-Uddin-Resume.pdf"
                     className="ml-auto inline-flex h-11 items-center gap-2 rounded-lg border border-ink-line px-4 text-sm text-snow transition-colors hover:border-ink-line2"
                   >
-                    <VscFilePdf aria-hidden /> Resume
+                    <VscFilePdf aria-hidden /> Download Resume
                   </a>
                 )}
               </div>

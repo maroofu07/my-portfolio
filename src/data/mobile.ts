@@ -12,46 +12,66 @@ export interface OverviewGroup {
 }
 
 /**
- * Compact skills overview for the mobile site. Levels mirror skills.ts (hands-on items) and roadmap.ts
- * (Linux / CI/CD / AWS / Kubernetes). Full detail stays in the desktop workspace under skills/.
+ * Compact skills overview for the mobile site, DevOps-first. Levels mirror skills.ts and roadmap.ts. Full detail stays in the desktop workspace under skills/.
  */
 export const skillOverview: OverviewGroup[] = [
   {
-    title: 'Backend',
-    note: 'My main development area.',
+    title: 'Linux & Systems',
+    note: 'Fundamentals I practise regularly.',
+    items: [
+      { name: 'Linux fundamentals', level: stage('Linux') },
+      { name: 'Permissions', level: 'intermediate' },
+      { name: 'Processes & services', level: 'learning' },
+      { name: 'Shell & CLI', level: 'intermediate' },
+      { name: 'Troubleshooting', level: 'learning' },
+    ],
+  },
+  {
+    title: 'Containerization',
+    note: 'Containerizing backend applications.',
+    items: [
+      { name: 'Docker', level: stage('Docker') },
+      { name: 'Docker Compose', level: 'intermediate' },
+      { name: 'Volumes & networking', level: 'intermediate' },
+    ],
+  },
+  {
+    title: 'Cloud',
+    note: 'Learning AWS. Concepts, not production use.',
+    items: [
+      { name: 'AWS', level: stage('AWS') },
+      { name: 'EC2', level: 'learning' },
+      { name: 'IAM', level: 'learning' },
+      { name: 'VPC', level: 'learning' },
+      { name: 'S3', level: 'learning' },
+      { name: 'CloudWatch', level: 'learning' },
+    ],
+  },
+  {
+    title: 'Automation & CI/CD',
+    note: 'Git is everyday; the rest I am learning.',
+    items: [
+      { name: 'Git', level: 'hands-on' },
+      { name: 'GitHub', level: 'hands-on' },
+      { name: 'Bash', level: 'learning' },
+      { name: 'GitHub Actions', level: 'exploring' },
+      { name: 'CI/CD fundamentals', level: stage('CI/CD') },
+    ],
+  },
+  {
+    title: 'Orchestration',
+    note: 'Learning and exploring.',
+    items: [{ name: 'Kubernetes fundamentals', level: stage('Kubernetes') }],
+  },
+  {
+    title: 'Development',
+    note: 'My background: backend applications.',
     items: [
       { name: 'Java', level: 'hands-on' },
       { name: 'Spring Boot', level: 'hands-on' },
       { name: 'REST APIs', level: 'hands-on' },
-    ],
-  },
-  {
-    title: 'Database',
-    note: 'Relational data and ORM.',
-    items: [
       { name: 'MySQL', level: 'hands-on' },
-      { name: 'JPA', level: 'hands-on' },
-      { name: 'Hibernate', level: 'hands-on' },
-    ],
-  },
-  {
-    title: 'Tools & Platforms',
-    note: 'Everyday development tooling.',
-    items: [
-      { name: 'Git', level: 'hands-on' },
-      { name: 'GitHub', level: 'hands-on' },
-      { name: 'Docker', level: stage('Docker') },
-    ],
-  },
-  {
-    title: 'Linux & DevOps',
-    note: 'Actively learning. Fundamentals, not production experience.',
-    items: [
-      { name: 'Linux', level: stage('Linux') },
-      { name: 'Bash', level: 'learning' },
-      { name: 'GitHub Actions', level: stage('CI/CD') },
-      { name: 'AWS', level: stage('AWS') },
-      { name: 'Kubernetes', level: stage('Kubernetes') },
+      { name: 'Hibernate / JPA', level: 'hands-on' },
     ],
   },
 ];

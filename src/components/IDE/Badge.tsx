@@ -12,7 +12,7 @@ export function LevelBadge({ level }: { level: SkillLevel }) {
 
 export function Pill({ children, className }: { children: React.ReactNode; className?: string }) {
   return (
-    <span className={cn('rounded-sm border border-line bg-white/5 px-2 py-0.5 font-mono text-xs text-syn-cyan', className)}>
+    <span className={cn('rounded-sm border border-line bg-wash/5 px-2 py-0.5 font-mono text-xs text-syn-cyan', className)}>
       {children}
     </span>
   );

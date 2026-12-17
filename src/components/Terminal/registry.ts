@@ -10,6 +10,7 @@ import { projects } from '@/data/projects';
 import { roadmap } from '@/data/roadmap';
 import { countByLevel, getSkillGroup, LEVEL_LABEL, skillGroups, type SkillLevel } from '@/data/skills';
 import { site } from '@/data/site';
+import { mailtoHref, whatsappHref } from '@/lib/contact';
 import { fakeSize, listDir, resolvePath } from './fs';
 import { funCommands } from './funCommands';
 import { blank, out, step, t, type Category, type CommandDef, type Ctx } from './kit';
@@ -63,9 +64,10 @@ const contactLines = (): Line[] => {
   if (site.github) lines.push([t('GitHub    ', 'blue'), t(site.github, 'cyan', { href: site.github })]);
   if (site.linkedin) lines.push([t('LinkedIn  ', 'blue'), t(site.linkedin, 'cyan', { href: site.linkedin })]);
   if (site.instagram) lines.push([t('Instagram ', 'blue'), t(site.instagram, 'cyan', { href: site.instagram })]);
-  if (site.email) lines.push([t('Email     ', 'blue'), t(site.email, 'cyan', { href: `mailto:${site.email}` })]);
+  if (site.email) lines.push([t('Email     ', 'blue'), t(site.email, 'cyan', { href: mailtoHref(site.email) })]);
+  if (site.whatsapp) lines.push([t('WhatsApp  ', 'blue'), t('Message me', 'cyan', { href: whatsappHref(site.whatsapp) })]);
   lines.push([t('Portfolio ', 'blue'), t(site.url, 'cyan', { href: site.url })]);
-  lines.push(blank, [t('→ ', 'muted'), open('contact.md'), t('  (message form)', 'muted')]);
+  lines.push(blank, [t('→ ', 'muted'), open('contact.md'), t('  (email / WhatsApp)', 'muted')]);
   return lines;
 };
 
@@ -193,7 +195,7 @@ const portfolio: CommandDef[] = [
       return out(lines);
     },
   },
-  { name: 'java', category: 'portfolio', description: 'Java backend skills', run: () => out([...skillSummary('java-backend'), blank, ...skillSummary('spring-boot'), blank, ...skillSummary('mysql')], { actions: [{ type: 'open-file', id: 'skills/java-backend.json' }] }) },
+  { name: 'java', category: 'portfolio', description: 'Java backend development skills', run: () => out(skillSummary('development', 12), { actions: [{ type: 'open-file', id: 'skills/development.json' }] }) },
   {
     name: 'linux', category: 'portfolio', description: 'Linux learning and practice',
     run: () => out([

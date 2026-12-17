@@ -28,7 +28,6 @@ OUT_EYES = ROOT / 'src/data/portrait.eyes.generated.ts'
 
 W, H = 224, 260                    # output pixels (mid-res, stylised; not the photograph)
 CROP = (70, 0, 960)                # x0, y0, x1 in source pixels (hair to collar); height follows from W:H
-TERM_BG = np.array([12, 12, 12], np.float32)   # tailwind `term` colour, used to blend soft edges
 PALETTE_SIZE = 40
 
 
@@ -99,8 +98,9 @@ def downsample(rgb, alpha):
     near_edge = (opaque == 1) & (cv2.erode(opaque, np.ones((7, 7), np.uint8)) == 0)   # outer ~3px ring
     speck = near_edge & rows & (sat < 0.30) & (mx > 80)
     col = np.where(speck[..., None], col * 0.4, col)
-    out = col * den + TERM_BG * (1 - den)                         # soft edge toward terminal background
-    return out, den[..., 0]
+    # Colours stay un-blended: edge pixels keep their own colour and the alpha mask alone decides coverage,
+    # so the portrait sits on any theme background (no dark halo on light backgrounds).
+    return col, den[..., 0]
 
 
 def encode(out, alpha):

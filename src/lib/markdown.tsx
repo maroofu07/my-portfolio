@@ -14,7 +14,7 @@ function inline(text: string, keyPrefix: string): ReactNode[] {
     const tok = m[0];
     const key = `${keyPrefix}-${n++}`;
     if (tok.startsWith('**')) parts.push(<strong key={key} className="font-semibold text-fg">{tok.slice(2, -2)}</strong>);
-    else if (tok.startsWith('`')) parts.push(<code key={key} className="rounded bg-white/10 px-1.5 py-0.5 font-mono text-[0.85em] text-syn-orange">{tok.slice(1, -1)}</code>);
+    else if (tok.startsWith('`')) parts.push(<code key={key} className="rounded bg-wash/10 px-1.5 py-0.5 font-mono text-[0.85em] text-syn-orange">{tok.slice(1, -1)}</code>);
     else {
       const [, label, href] = /\[([^\]]+)\]\(([^)]+)\)/.exec(tok)!;
       parts.push(<a key={key} href={href} target="_blank" rel="noopener noreferrer" className="text-syn-keyword underline-offset-2 hover:underline">{label}</a>);
@@ -48,7 +48,7 @@ export function renderMarkdown(src: string): ReactNode[] {
         const f = fence;
         fence = null;
         out.push(
-          <div key={`code-${k++}`} className="my-4 rounded-sm border border-line bg-[#1A1A1A] py-3">
+          <div key={`code-${k++}`} className="my-4 rounded-sm border border-line bg-codebg py-3">
             <CodeView code={f.buf.join('\n')} lang={f.lang} noLineNumbers />
           </div>,
         );

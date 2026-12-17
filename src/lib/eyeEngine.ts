@@ -12,6 +12,8 @@ import type { Buffer } from '@/lib/portrait';
  */
 export interface EyeOptions {
   reduced: boolean;
+  /** Draw only the eye layer (iris, lids) on a transparent canvas, to sit on top of another renderer's face (the particle portrait). */
+  overlay?: boolean;
 }
 
 interface Eye {
@@ -66,6 +68,7 @@ export class EyeEngine {
   private visible = true;
   private tabHidden = false;
   private reduced: boolean;
+  private overlay: boolean;
   private blinkT = -1;
   private blinkTimer: ReturnType<typeof setTimeout> | undefined;
   private doubleNext = false;
@@ -76,6 +79,7 @@ export class EyeEngine {
     if (!ctx) throw new Error('canvas 2d unavailable');
     this.ctx = ctx;
     this.reduced = opts.reduced;
+    this.overlay = !!opts.overlay;
     this.base = document.createElement('canvas');
     this.base.width = face.w;
     this.base.height = face.h;
@@ -199,15 +203,21 @@ export class EyeEngine {
     this.last = now;
 
     // Critically damped spring: quick, saccade-like when following, slower and softer on return.
+    // Sub-stepped so the spring stays stable on slow frames (an explicit step with w*dt > 1 diverges, which a
+    // software-rendered or throttled page can hit).
     const w = this.fast ? 24 : 10;
-    for (const k of ['x', 'y'] as const) {
-      const g = k === 'x' ? this.gx : this.gy;
-      const v = k === 'x' ? this.vx : this.vy;
-      const t = k === 'x' ? this.tx : this.ty;
-      const a = -2 * w * v - w * w * (g - t);
-      const nv = v + a * dt;
-      const ng = g + nv * dt;
-      if (k === 'x') { this.vx = nv; this.gx = ng; } else { this.vy = nv; this.gy = ng; }
+    const steps = Math.max(1, Math.ceil(dt / (1 / 120)));
+    const h = dt / steps;
+    for (let i = 0; i < steps; i++) {
+      for (const k of ['x', 'y'] as const) {
+        const g = k === 'x' ? this.gx : this.gy;
+        const v = k === 'x' ? this.vx : this.vy;
+        const t = k === 'x' ? this.tx : this.ty;
+        const a = -2 * w * v - w * w * (g - t);
+        const nv = v + a * h;
+        const ng = g + nv * h;
+        if (k === 'x') { this.vx = nv; this.gx = ng; } else { this.vy = nv; this.gy = ng; }
+      }
     }
     let moving = Math.abs(this.gx - this.tx) > 0.002 || Math.abs(this.gy - this.ty) > 0.002 || Math.abs(this.vx) > 0.01 || Math.abs(this.vy) > 0.01;
     if (!moving) { this.gx = this.tx; this.gy = this.ty; this.vx = this.vy = 0; }
@@ -233,7 +243,7 @@ export class EyeEngine {
     ctx.setTransform(this.scale, 0, 0, this.scale, 0, 0);
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = 'high';
-    ctx.drawImage(this.base, 0, 0);
+    if (!this.overlay) ctx.drawImage(this.base, 0, 0);
     for (const e of this.eyes) this.drawEye(e);
     ctx.setTransform(1, 0, 0, 1, 0, 0);
   }
