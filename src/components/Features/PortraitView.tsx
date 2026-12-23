@@ -38,7 +38,7 @@ function tier() {
 
 /**
  * The portrait: every pixel of a locally generated picture is a particle that flies in from a scattered position and
- * forms the face; the pointer gently pushes nearby particles away and they glide back. A separate canvas on top carries
+ * forms the face; the cursor does not touch them. A separate canvas on top carries
  * the eye layer (irises that follow the cursor, blinking), which fades in once the face has formed. If WebGL is
  * unavailable the same picture is drawn by the plain 2D renderer, eyes included.
  * The data (face without irises + eye sprites) is generated from the photograph by scripts/make-portrait.py;
@@ -88,7 +88,7 @@ export function PortraitView({ size = 'default', className }: Props) {
     let particles: ParticlePortrait | null = null;
     let engine: EyeEngine;
     try {
-      particles = new ParticlePortrait(glc, data.buf, { reduced: reduceMq.matches, density: t.density, maxFps: t.maxFps, keepClear: data.eyes.map((e) => e.c as [number, number]) });
+      particles = new ParticlePortrait(glc, data.buf, { reduced: reduceMq.matches, density: t.density, maxFps: t.maxFps });
     } catch {
       particles = null;
     }
@@ -137,7 +137,7 @@ export function PortraitView({ size = 'default', className }: Props) {
     const onReduce = () => { engine.setReduced(reduceMq.matches); particles?.setReduced(reduceMq.matches); };
     reduceMq.addEventListener('change', onReduce);
 
-    // Pointer: the eyes follow it anywhere on the page; particles are pushed only when it is over or near the portrait.
+    // Pointer: only the eyes react (slightly); the particles ignore the cursor.
     let releaseTimer: ReturnType<typeof setTimeout> | undefined;
     const aim = (x: number, y: number) => {
       const r = cv.getBoundingClientRect();
@@ -145,14 +145,9 @@ export function PortraitView({ size = 'default', className }: Props) {
       const [fx, fy] = engine.eyeCentre;
       const dx = (x - (r.left + fx * r.width)) / Math.max(260, window.innerWidth * 0.32);
       const dy = (y - (r.top + fy * r.height)) / Math.max(220, window.innerHeight * 0.4);
-      engine.look(Math.tanh(1.7 * dx), Math.tanh(1.7 * dy));
-      if (particles) {
-        const u = (x - r.left) / r.width, v = (y - r.top) / r.height;
-        const near = u > -0.12 && u < 1.12 && v > -0.12 && v < 1.12;
-        particles.push(near ? u : null, near ? v : null);
-      }
+      engine.look(Math.tanh(1.1 * dx), Math.tanh(1.1 * dy));
     };
-    const rest = () => { engine.look(null, null); particles?.push(null, null); };
+    const rest = () => engine.look(null, null);
     const onMove = (e: PointerEvent) => {
       clearTimeout(releaseTimer);
       aim(e.clientX, e.clientY);
@@ -201,7 +196,7 @@ export function PortraitView({ size = 'default', className }: Props) {
       <div
         ref={root}
         role="img"
-        aria-label="Portrait of Maroof Uddin, formed from particles. Moving the pointer over it nudges them, his eyes follow your cursor and he blinks now and then."
+        aria-label="Portrait of Maroof Uddin, formed from particles. His eyes follow your cursor slightly and he blinks now and then."
         data-testid="live-portrait"
         data-ready={ready ? 'true' : 'false'}
         className="relative w-full select-none overflow-hidden rounded-md"

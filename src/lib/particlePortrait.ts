@@ -4,9 +4,9 @@ import type { Buffer } from '@/lib/portrait';
  * Particle portrait renderer (plain WebGL 1, no dependencies).
  *
  * Every opaque pixel of the locally generated portrait buffer becomes one particle. Each particle flies from a random
- * scattered position to its pixel (staggered, eased), then idles with a very small drift. The pointer repels nearby
- * particles; when it leaves, the repulsion strength eases to zero and everything glides back. All motion is computed in
- * the vertex shader from uniforms, so the CPU does almost nothing per frame and no per-particle state can drift away.
+ * scattered position to its pixel (staggered, eased), then idles with a very small coherent drift. The cursor has no
+ * effect on the particles, so the picture can never be disturbed, erased or left with gaps. All motion is computed in
+ * the vertex shader from uniforms, so the CPU does almost nothing per frame.
  *
  * Throws from the constructor when WebGL is unavailable; the caller then falls back to the plain 2D portrait.
  */
@@ -16,8 +16,6 @@ export interface ParticleOptions {
   density: number;
   /** Highest frame rate while idle / interacting. */
   maxFps: number;
-  /** Eye centres in portrait pixels, where repulsion is switched off so the eye layer stays intact. */
-  keepClear: [number, number][];
 }
 
 const VERT = `
@@ -29,13 +27,7 @@ attribute vec2 aRand;     // x = delay 0..1, y = phase
 uniform float uTime;      // seconds since start
 uniform float uDur;       // flight duration
 uniform float uSpread;    // how much of the stagger window is used
-uniform vec2 uAspect;     // canvas px per portrait unit (x, y)
 uniform float uPx;        // base point size in device px
-uniform vec2 uMouse;      // portrait space
-uniform float uForce;     // 0..1 pointer influence
-uniform float uRadius;    // in portrait-width units
-uniform vec4 uClear;      // two eye centres (portrait space) where repulsion is off
-uniform float uClearR;
 uniform float uIdle;      // idle amplitude (portrait-width units), 0 when reduced motion
 varying vec3 vColor;
 varying float vAlpha;
@@ -53,17 +45,6 @@ void main() {
   float s = p * p;
   // neighbours move together (a slow wave plus a tiny personal offset), so the picture shimmers instead of tearing into holes
   pos += uIdle * s * vec2(sin(uTime * 0.9 + aTarget.y * 14.0 + aRand.y * 0.7), cos(uTime * 0.8 + aTarget.x * 12.0 + aRand.y * 0.7));
-  // pointer repulsion (distances measured in portrait-width units so the field is round)
-  vec2 off = (pos - uMouse) * vec2(1.0, uAspect.y / uAspect.x);
-  float dist = length(off);
-  float k = (1.0 - smoothstep(0.0, uRadius, dist)) * uForce * s;
-  vec2 dir = off / max(dist, 1e-4);
-  // a soft dimple that fades into the untouched picture; each particle yields a little differently, so the rim dissolves like dust
-  float away = k * k * 0.32 * uRadius * (0.55 + 0.9 * aRand.x);
-  vec2 ce0 = (aTarget - uClear.xy) * vec2(1.0, uAspect.y / uAspect.x);
-  vec2 ce1 = (aTarget - uClear.zw) * vec2(1.0, uAspect.y / uAspect.x);
-  float keep = smoothstep(uClearR * 0.8, uClearR * 1.25, min(length(ce0), length(ce1)));
-  pos += dir * away * keep * vec2(1.0, uAspect.x / uAspect.y);
   vec2 clip = vec2(pos.x * 2.0 - 1.0, 1.0 - pos.y * 2.0);
   gl_Position = vec4(clip, 0.0, 1.0);
   gl_PointSize = uPx * (0.9 + 0.35 * aColor.a);
@@ -90,7 +71,6 @@ export class ParticlePortrait {
   /** 0..1 progress of the reconstruction, exposed for data attributes / tests. */
   progress = 0;
   settled = false;
-  forceNow = 0;
   count = 0;
   onProgress?: (p: number, settled: boolean) => void;
 
@@ -107,11 +87,6 @@ export class ParticlePortrait {
   private reduced: boolean;
   private dead = false;
   private lost = false;
-  private mx = 0.5;
-  private my = 0.5;
-  private tmx = 0.5;
-  private tmy = 0.5;
-  private target = 0;
   private cssW = 1;
   private cssH = 1;
   private dpr = 1;
@@ -136,7 +111,7 @@ export class ParticlePortrait {
     gl.deleteShader(vs);
     gl.deleteShader(fs);
     this.prog = prog;
-    for (const n of ['uTime', 'uDur', 'uSpread', 'uAspect', 'uPx', 'uMouse', 'uForce', 'uRadius', 'uClear', 'uClearR', 'uIdle']) this.u[n] = gl.getUniformLocation(prog, n);
+    for (const n of ['uTime', 'uDur', 'uSpread', 'uPx', 'uIdle']) this.u[n] = gl.getUniformLocation(prog, n);
     const buf = gl.createBuffer();
     if (!buf) throw new Error('webgl buffer');
     this.buf = buf;
@@ -214,17 +189,6 @@ export class ParticlePortrait {
     this.kick();
   }
 
-  /** Pointer in canvas-relative 0..1 coordinates; null releases it. */
-  push(x: number | null, y: number | null) {
-    if (this.reduced) return;
-    if (x === null || y === null) { this.target = 0; this.kick(); return; }
-    this.tmx = x;
-    this.tmy = y;
-    if (this.target === 0) { this.mx = x; this.my = y; }
-    this.target = 1;
-    this.kick();
-  }
-
   /** Jump to the settled picture (skip button, reduced motion). */
   skip() {
     this.finishNow();
@@ -236,7 +200,7 @@ export class ParticlePortrait {
   setTabHidden(h: boolean) { this.tabHidden = h; this.sync(); }
   setReduced(r: boolean) {
     this.reduced = r;
-    if (r) { this.target = 0; this.forceNow = 0; this.finishNow(); this.draw(); }
+    if (r) { this.finishNow(); this.draw(); }
     this.sync();
   }
 
@@ -294,23 +258,15 @@ export class ParticlePortrait {
     if (!this.running) return;
     const minDt = 1000 / this.opts.maxFps;
     if (this.lastDraw && now - this.lastDraw < minDt - 1) { this.raf = requestAnimationFrame(this.frame); return; }
-    const dt = this.last ? Math.min(0.05, (now - this.last) / 1000) : 1 / 60;
     this.last = now;
     this.lastDraw = now;
-    // Pointer follows with a soft spring; the influence strength eases in and out.
-    const f = 1 - Math.exp(-dt * 14);
-    this.mx += (this.tmx - this.mx) * f;
-    this.my += (this.tmy - this.my) * f;
-    const g = 1 - Math.exp(-dt * (this.target > this.forceNow ? 9 : 3.2));
-    this.forceNow += (this.target - this.forceNow) * g;
-    if (this.target === 0 && this.forceNow < 0.002) this.forceNow = 0;
     const t = this.time();
     this.progress = Math.min(1, t / this.total);
     if (!this.settled && this.progress >= 1) { this.settled = true; this.onProgress?.(1, true); }
     else if (!this.settled) this.onProgress?.(this.progress, false);
     this.draw();
     // Idle drift needs a steady (throttled) loop; with reduced motion nothing runs once the picture is still.
-    const animating = !this.reduced || !this.settled || this.forceNow > 0;
+    const animating = !this.reduced || !this.settled;
     if (animating) this.raf = requestAnimationFrame(this.frame);
   };
 
@@ -323,15 +279,8 @@ export class ParticlePortrait {
     gl.uniform1f(u.uTime, this.time());
     gl.uniform1f(u.uDur, this.dur);
     gl.uniform1f(u.uSpread, this.spread);
-    gl.uniform2f(u.uAspect, canvas.width, canvas.height);
-    // slightly larger than the pixel pitch so the settled face reads as a continuous photograph; sparser sets get bigger dots
+        // slightly larger than the pixel pitch so the settled face reads as a continuous photograph; sparser sets get bigger dots
     gl.uniform1f(u.uPx, pitch * (this.opts.density < 1 ? 2.1 : 1.45) * Math.sqrt(1 / Math.max(0.35, this.opts.density)));
-    gl.uniform2f(u.uMouse, this.mx, this.my);
-    gl.uniform1f(u.uForce, this.reduced ? 0 : this.forceNow);
-    gl.uniform1f(u.uRadius, 0.14);
-    const [a, b] = this.opts.keepClear;
-    gl.uniform4f(u.uClear, a[0] / this.face.w, a[1] / this.face.h, b[0] / this.face.w, b[1] / this.face.h);
-    gl.uniform1f(u.uClearR, 0.085);
     gl.uniform1f(u.uIdle, this.reduced ? 0 : 0.0016);
     gl.drawArrays(gl.POINTS, 0, this.count);
   }

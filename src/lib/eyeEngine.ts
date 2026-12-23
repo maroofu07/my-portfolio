@@ -26,9 +26,9 @@ interface Eye {
   hOpen: number;
 }
 
-const GAZE_X = 5.0; // max iris travel, in portrait pixels (224 px wide space)
-const GAZE_UP = 1.3;
-const GAZE_DOWN = 1.7;
+const GAZE_X = 1.6; // max iris travel, in portrait pixels (224 px wide space)
+const GAZE_UP = 0.5;
+const GAZE_DOWN = 0.6;
 const BLINK_CLOSE = 0.075;
 const BLINK_HOLD = 0.04;
 const BLINK_OPEN = 0.13;
@@ -202,10 +202,10 @@ export class EyeEngine {
     const dt = this.last ? Math.min(0.05, (now - this.last) / 1000) : 1 / 60;
     this.last = now;
 
-    // Critically damped spring: quick, saccade-like when following, slower and softer on return.
+    // Critically damped spring, deliberately slow and soft in both directions so the gaze drifts rather than snaps.
     // Sub-stepped so the spring stays stable on slow frames (an explicit step with w*dt > 1 diverges, which a
     // software-rendered or throttled page can hit).
-    const w = this.fast ? 24 : 10;
+    const w = this.fast ? 7 : 5;
     const steps = Math.max(1, Math.ceil(dt / (1 / 120)));
     const h = dt / steps;
     for (let i = 0; i < steps; i++) {
